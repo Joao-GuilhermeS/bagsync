@@ -64,3 +64,10 @@ O Gerente Logístico pode sinalizar Kit Incompleto mesmo sem falta quantitativa.
 ## Contas e permissões — confirmado em 31/10/2026
 
 A conta principal rlbolsas@gmail.com define limites de uso e concessão por perfil. Gestor e Gestor Logístico podem criar contas e personalizar acessos dentro desses limites, sem alterar a principal ou a própria conta. Gestor mantém consultas, observações e rotas; Motorista mantém início, consultas, entregas/recolhimentos e observações já aprovadas. Rotas continuam como módulo futuro. Cadastro direto com senha inicial definida pelo administrador, sem convite ou confirmação por e-mail. Não alterar a senha da principal. [Contrato, permissões e implantação](administracao-acessos.md).
+# Atualização: pedidos com componentes — 23/11/2026
+
+Pedido principal pode reunir vários componentes de produtos, com quantidades, remessas, recolhimentos, saldos e checklists por modelo separados. Permitido acrescentar componentes posteriormente com histórico, sem alterar os anteriores. Excedente de um produto não compensa falta de outro. Substitui a regra comercial anterior de apenas um modelo por pedido. [Contrato e fluxo](pedidos-componentes.md).
+
+### Saldo inicial de produção distribuída
+
+Distribuições anteriores ao uso do sistema podem ser registradas explicitamente, com data operacional, autoria, origem e chave idempotente, pelo Gerente Logístico autorizado. Não simulam materiais enviados, checklist ou romaneio. A previsão do pedido permanece intacta. Recolhimentos posteriores vinculam-se à remessa histórica e mantêm parciais, excedentes e estornos. Contrato: [distribuições históricas](distribuicoes-historicas-20261124.md).

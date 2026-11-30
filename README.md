@@ -1,5 +1,7 @@
 # BagSync — LIRA SERVICES
 
+Pedidos com vários produtos/componentes: [funcionamento, banco e validação](docs/pedidos-componentes.md).
+
 Aplicação SaaS para fabricação e logística de bolsas. Desenvolvimento incremental, com isolamento por empresa e documentação em pt-BR.
 
 ## Estado atual — 25/10/2026
@@ -84,3 +86,4 @@ Migrações aplicadas são preservadas. Validar incrementos e apresentar checkpo
 
 - [Interface do acompanhamento de produção](docs/ux-acompanhamento-producao.md).
 - [Administração de contas e permissões](docs/administracao-acessos.md).
+- [Checkpoint de versionamento de 30/11/2026](docs/checkpoint-versionamento-20261130.md).

@@ -8,7 +8,7 @@ Criar remessa por pedido/facção com previsão manual dos materiais e consultar
 
 1. Navegação **Remessas** abre `/painel/remessas`, com 25 registros por página e status do kit.
 2. Gerente seleciona **Nova remessa**, escolhe o pedido e continua.
-3. `/painel/remessas/nova?pedido=<id>` carrega o checklist ativo do modelo desse pedido, seleciona facção cadastrada e recebe quantidade de bolsas, previsão manual de cada material e anotações gerais.
+3. `/painel/remessas/nova?pedido=<id>` carrega o checklist ativo do modelo desse pedido, seleciona facção cadastrada e recebe quantidade de bolsas, previsão opcional de cada material e anotações gerais.
 4. Itens do modelo precisam ter tipo de resposta configurado. A tela orienta voltar ao cadastro se faltar configuração; não calcula composição vezes bolsas.
 5. A criação usa `create_shipment_kit`, sem baixa/reserva de estoque. Sucesso abre acesso ao detalhe em `/painel/remessas/[id]`.
 6. O detalhe mostra o snapshot do rótulo/unidade e as quantidades previstas, enviadas, pendentes e excedentes. Anotações são apresentadas como texto, sem interpretar HTML. Materiais aparecem paginados, sem misturar unidades.

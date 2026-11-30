@@ -17,7 +17,9 @@ export function parseShipment(form:FormData) {
   const template_item_id=uuid(value).toLowerCase();
   if(seen.has(template_item_id))throw new Error("Não repita itens do checklist.");
   seen.add(template_item_id);
-  return {template_item_id,expected_quantity:positiveQuantity(quantities[index])};
+  const raw=quantities[index];
+  const expected_quantity=typeof raw==="string"&&/^\s*(?:0+(?:[.,]0+)?)?\s*$/.test(raw)?"0":positiveQuantity(raw);
+  return {template_item_id,expected_quantity};
  });
  return {p_request_key:uuid(text(form,"request_key")),p_order_id:uuid(text(form,"order_id")),p_workshop_id:uuid(text(form,"workshop_id")),p_bag_quantity:positiveQuantity(form.get("bag_quantity"),true),p_items,p_note:text(form,"note")||null,p_due_on:requiredDeadline(form.get("due_on"))};
 }

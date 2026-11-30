@@ -66,6 +66,8 @@ módulos operacionais antes da definição dos requisitos.
 - Composição não implica consumo automático de estoque. Pedidos/movimentos precisam de transações e idempotência quando forem implementados.
 
 ## Pedidos e estoque implementados
+- Atualização confirmada em 23/11/2026: pedido principal reúne vários componentes (bolsas de tipos diferentes, estojos etc.), cada um com quantidade, acompanhamento e checklist do modelo próprio. Componentes podem ser acrescentados depois, sem reescrever lançamentos. Ver docs/pedidos-componentes.md. A linha seguinte descreve a unidade operacional legada: production_orders continua representando um modelo/componente, agora agrupável em production_order_groups.
+- Migration 20261123125728 aplicada somente no BagSync em 23/11/2026 para cadastrar o pedido real solicitado de Itaitinga: Fundamental 9621, Infantil 3248, Estojo 9621. Modelos fundamental/infantil com 25 itens cada; estojo aguarda checklist. Materiais sem saldo inicial. Ver docs/cadastro-itaitinga-20261123.md. Não tratar esses registros como demonstração nem reexecutar a limpeza anterior.
 - Pedidos com um modelo, várias facções; excedente permitido com aviso; correções por estorno e novo lançamento. Contrato em docs/pedidos-estoque.md.
 - Usar RPCs create_production_order/register_inventory_operation com sessão real, chave de idempotência e corpo preservados no retry.
 - Não liberar escrita direta no histórico; funções SECURITY DEFINER exigem validação de identidade/empresa/perfil, search_path vazio e grants explícitos.
@@ -172,3 +174,8 @@ módulos operacionais antes da definição dos requisitos.
 ## Dados demonstrativos autorizados em 02/11/2026
 - Exceção explícita do responsável: todos os registros atuais da RL Bolsas foram confirmados como testes, com autorização para criar facções/pedidos e atualizar sua produção com dados fictícios. Carga aplicada somente no BagSync e na RL Bolsas; detalhes em docs/dados-demonstracao-20261102.md e roteiro em supabase/demo/20261102_visual_demo.sql.
 - Preservar prefixos TESTE e notas da carga. Essa exceção não autoriza novas cargas genéricas, limpeza destrutiva ou dados fictícios em outras empresas. Não misturar o conjunto com produção real sem decisão do responsável.
+
+- Exceção autorizada de início de operação: distribuições históricas explícitas via register_historical_distribution; data própria sem backdate de created_at, sem saída de insumos ou checklist fictício. Recolhimento pode vincular essas remessas sem exigir saída material; demais remessas mantêm regra normal. Ver docs/distribuicoes-historicas-20261124.md. Migração 20261124125026 aplicada no BagSync; 10 distribuições reais Itaitinga/Fundamental, total 6500 em novembro/2026. Não reimportar como novas remessas.
+
+## Expedição sem previsão de estoque — 30/11/2026
+- Seguir atualização em docs/expedicao-compacta.md. Previsão de material pode ficar vazia/zero; OK grava conferência sem baixa se quantidade for zero. Quantidade de bolsas, pedido, facção e prazo seguem obrigatórios. Aplicar migration nova somente após autorização explícita; não editar migrations já aplicadas.

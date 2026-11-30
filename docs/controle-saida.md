@@ -17,7 +17,7 @@ Não houve alteração de migrações anteriormente aplicadas, credenciais, usu�
 
 ## Uso
 
-1. Gerente configura o checklist do modelo e prepara a remessa com a facção cadastrada, quantidade de bolsas, previsões manuais e anotações.
+1. Gerente configura o checklist do modelo e prepara a remessa com a facção cadastrada, quantidade de bolsas, previsões opcionais de material e anotações. Sem previsão, OK registra a conferência com quantidade zero e não gera baixa de estoque.
 2. Em **Entregador → Modelo → Facção**, identifica o pedido (quando houver vários) e escolhe uma remessa preparada para **Preencher saída / complemento**. Quando o gerente prepara uma nova remessa por essa tela, pedido e facção são preservados no formulário.
 3. Caixa de marcação: ✓ confirma o saldo restante; **Informar envio parcial** permite quantidade manual. Texto livre: resposta escrita e seleção separada entre não enviado ou quantidade efetiva.
 4. Registra anotações desta saída e conclui. O sistema mostra resultado, avisos de estoque e botão **Abrir PDF / imprimir**.

@@ -1,0 +1,43 @@
+# Pedidos com componentes — 23/11/2026
+
+## Requisitos confirmados e aceite
+
+O pedido de uma prefeitura, por exemplo Itaitinga, pode reunir bolsa fundamental, bolsa infantil e estojo. Cada componente tem quantidade prevista, distribuição, recolhimentos parciais, saldo e checklist próprios. O responsável confirmou essas duas regras explicitamente. Componentes podem ser acrescentados depois de o pedido ter sido cadastrado e sua produção iniciada, preservando os lançamentos anteriores. Os indicadores devem aparecer em Acompanhar pedido.
+
+Esta regra substitui a limitação comercial de um único modelo por pedido. O nome da prefeitura identifica o pedido principal; os modelos/fichas técnicas identificam os produtos dos componentes. O município físico de uma facção continua sendo endereço. Não há novo cadastro de municípios, vendas ou contratos.
+
+## Funcionamento
+
+1. Cadastrar os modelos/fichas técnicas dos produtos e o checklist de cada um em Modelos.
+2. Criar pedido com nome e uma ou mais linhas: nome do componente, modelo/ficha técnica, quantidade inteira positiva.
+3. A listagem mostra o pedido principal uma vez, seus componentes e o total de peças.
+4. Acompanhar pedido mostra por componente: previsto, distribuído na primeira saída válida, recolhido, diferença para o previsto e situação. Excedente fica sinalizado na linha, sem compensar a pendência de outro produto.
+5. Adicionar componente abre o mesmo formulário no pedido existente. Acréscimo é transacional, auditado por lote e idempotente. Não modifica previsão de componentes antigos, remessas ou estoque.
+6. Na Expedição e no motorista, a opção operacional identifica Pedido · Componente. Cada remessa seleciona um componente e herda o checklist de seu modelo. Componentes com fichas técnicas diferentes devem selecionar modelos diferentes. Modelos são definições reutilizáveis; respostas e previsões da remessa continuam sendo snapshots individuais.
+7. Pedidos antigos continuam consultáveis. Acrescentar componentes a um pedido antigo cria seu agrupamento e mantém o componente original, IDs, previsão e todo o histórico. Não há migração destrutiva nem agrupamento inferido de pedidos diferentes.
+
+Não há encerramento automático: quantidade atendida indica apenas que o previsto foi recolhido. Remessas, prazos, parciais, estornos e estoque compartilhado mantêm as regras aprovadas. Total de peças soma produtos contáveis; não é conversão de unidades de insumos.
+
+## Banco e segurança
+
+- `production_order_groups`: pedido principal, empresa, nome, chave/payload inicial, autor e data.
+- `production_orders`: unidade operacional existente passa a aceitar group_id e component_name. FK composta impede cruzar empresas; nome do componente é único no grupo, sem diferenciar maiúsculas ou espaços externos.
+- `production_component_batches`: registro de cada inclusão, com chave, payload, autor e data. Sem edição/exclusão pelo aplicativo.
+- RPCs `create_production_group` e `add_production_components`: identidade e empresa derivadas da sessão, Gerente Logístico com permissão pedidos, lock por empresa, validação de modelos e rollback integral em falhas. Mesmo pedido suporta várias facções por componente.
+- `production_component_progress` e `production_order_overview`: views security_invoker, respeitando RLS; sem duplicar quantidades nas junções.
+- Leitura da própria empresa pelos perfis existentes. Escrita direta negada. RPCs SECURITY DEFINER com search_path vazio, grants somente authenticated e verificações internas.
+- A API antiga create_production_order permanece compatível; não reconstruímos o razão de estoque nem mudamos migrations aplicadas.
+
+## Implantação e validação
+
+Migration nova `20261123125728_production_order_components.sql`, gerada pela CLI e aplicada no BagSync em 23/11/2026 para atender ao cadastro real de Itaitinga solicitado pelo responsável. Registro de versão persistido no histórico Supabase. A interface local ainda precisa de publicação. A tela informa a ausência da atualização de banco, em vez de apresentar pedidos vazios silenciosamente.
+
+Validação local concluída:
+
+- `node tmp/deadline-db/run.mjs`: 16 migrations e 12 suítes SQL aprovadas em banco PGlite isolado. A suíte nova usa identidade e empresa transacionais próprias, sem alterar principal real. Cobre criação/replay, chave divergente, duplicidade, inclusão posterior à distribuição/recolhimento, atomicidade, saldo por componente, estorno, pedido legado, leitura/RLS entre empresas, modelo forjado de outra empresa, escrita direta negada, Gestor/Motorista/gerente sem permissão e anônimo.
+- `node --test tests/*.test.mjs`: 84 testes aprovados, incluindo quatro novos de payload/precisão/duplicidade/limites de componentes.
+- Lint e build webpack aprovados (40 páginas).
+- Playwright em prévia isolada dos componentes reais: tabela e formulário revisados em 1440×900 e 375×812; abertura do painel, seleção do modelo, inclusão e remoção de linhas preservando a linha restante, Escape e ausência de overflow da página aprovados. A seleção duplicada no primeiro roteiro de teste foi corrigida para escopo do dialog; não foi falha da aplicação.
+- Prévia com dados apenas em memória e ações de gravação substituídas por stub local, sem sessão, Auth ou escrita remota. Não equivale a aceite autenticado integrado ao Supabase. Capturas locais em output/playwright/order-components-*.png, ignoradas pelo Git.
+
+Validação remota posterior: suíte order_components.sql aprovada com ROLLBACK e sem resíduos na empresa real. Em seguida foi cadastrado o pedido real de Itaitinga, por solicitação específica do responsável; ver docs/cadastro-itaitinga-20261123.md. Sem dados demonstrativos permanentes, commit, push ou deploy.

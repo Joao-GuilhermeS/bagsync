@@ -1,5 +1,7 @@
 # Pedidos e estoque — incremento 2
 
+> Regra comercial atualizada em 23/11/2026: pedido principal admite vários componentes, cada um com modelo e quantidade próprios. `production_orders` mantém a unidade operacional por componente. As descrições históricas de um modelo por pedido abaixo passam a se referir ao componente, não ao pedido principal. [Contrato vigente](pedidos-componentes.md).
+
 ## Escopo confirmado em 25/10/2026
 
 Responsável confirmou: um modelo de bolsa por pedido, várias facções; recebimentos parciais; excedentes permitidos com aviso; correções por estorno e novo lançamento, preservando o original. Saldo negativo continua permitido com aviso. Não foi aprovada baixa automática por composição.

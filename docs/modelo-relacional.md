@@ -68,3 +68,10 @@ Migration 20261029194628_shipment_kit_manual_review adiciona shipment_kit_review
 - bagsync_private.account_provision_requests: intenção de criação, ator/empresa, dados normalizados, fingerprint HMAC, lease e identidade concluída. Sem acesso de usuários às solicitações privadas.
 
 Tabelas administrativas públicas com RLS, sem escrita direta. Leitura/alteração somente por RPC autorizada. Permissões efetivas intersectam perfil aprovado, limite da empresa e seleção individual; conta inativa perde acesso. [RPCs, segurança e situação da aplicação](administracao-acessos.md).
+# Extensão: pedidos com componentes
+
+`production_order_groups` 1:N `production_orders` (componentes), com FK por empresa. `production_component_batches` registra as inclusões idempotentes no grupo. Razão, remessas e recebimentos permanecem vinculados ao componente operacional. [Campos, relações e permissões](pedidos-componentes.md).
+
+### Distribuição histórica inicial (24/11/2026)
+
+shipment_kits.historical_distributed_on (date opcional) identifica saldo inicial de peças já distribuídas. created_at/created_by preservam a importação; note informa a origem. production_kit_distribution combina a data histórica ou a primeira saída válida normal. register_historical_distribution valida empresa, pedido, facção, perfil e idempotência; não cria itens nem estoque. Histórico excluído de shipment_kit_status. Detalhes em distribuicoes-historicas-20261124.md.

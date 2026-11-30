@@ -8,7 +8,7 @@ Listar remessas em tabela compacta com busca, filtros contados e 12 registros po
 
 - `/painel/expedicao`: colunas modelo/facção, status de logística e kit, quantidade/data, progresso quantitativo e ações Checklist, Romaneio e Histórico. PDF somente após emissão; ausência é informada, sem botão inoperante.
 - Pills Todas, Pendentes, Em Trânsito, Kits Incompletos e Entregues. Contadores respeitam busca e escopo pedido/facção. Incompleto pode coexistir com entregue/em trânsito. Busca e status precedem paginação local de 12, sem truncar as consultas existentes por empresa.
-- Checklist compartilhado em criação e complemento: linhas com material/unidade, previsto manual na criação, quantidade a enviar agora e OK. Sem botão separado de parcial. Digitar quantidade seleciona envio parcial; limpar/zero deixa pendente. OK de checkbox usa saldo calculado no servidor. Texto livre mantém quantidade independente; seu OK preenche a quantidade com o previsto/saldo, ainda validada no servidor.
+- Checklist compartilhado em criação e complemento: linhas com material/unidade, previsão opcional na criação, quantidade a enviar agora e OK. Sem botão separado de parcial. Digitar quantidade seleciona envio parcial; limpar/zero deixa pendente. OK sem previsão registra a conferência com quantidade zero, sem movimento de estoque; com previsão, confirma o saldo restante calculado no servidor. Texto livre mantém quantidade independente.
 - Complemento não edita lançamentos passados: envia novas quantidades; correções de movimentos existentes continuam por estorno. Previsões históricas não são reescritas.
 - Cadastro técnico do modelo usa tabela compacta com material/unidade, tipo, posição, ativo e edição em gaveta. `/painel/modelos` redireciona ao cadastro existente preservando parâmetros; `/painel/modelos/[id]/checklist` é alias autenticado do checklist. Rotas anteriores permanecem.
 
@@ -50,3 +50,6 @@ A migration precisa estar aplicada antes de usar os novos formulários/RPCs. Nã
 Limites: não foi feita emissão ou marcação manual persistente pela interface autenticada. O PDF usa a emissão existente e os testes de PDF da suíte Node; não foi gerado romaneio de negócio novo. A tabela comporta 12 registros por página; quantidade visível sem rolar depende da altura da tela e conteúdo, sem altura forçada ou corte de dados.
 
 Verificação final adicional: OK sem saldo fica desabilitado; com saldo positivo é habilitado. Gaveta alinhada à esquerda e Escape validados no navegador. Consulta autenticada remota retornou cinco kits visíveis da RL Bolsas e zero de outras empresas.
+
+## Quantidade de material opcional — 30/11/2026
+Previsões de material em novas remessas podem ficar vazias ou ser zero enquanto o estoque não estiver em uso. OK fica disponível sem previsão e grava a conferência sem baixa quando a quantidade é zero. Quantidade de bolsas do kit, pedido, facção e prazo continuam obrigatórios. Migration `20261130120000_optional_shipment_material_quantities.sql` preparada localmente; ainda precisa ser aplicada no BagSync para liberar a regra no banco.

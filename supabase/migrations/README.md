@@ -18,3 +18,8 @@
 
 ## Prazos — 29/10/2026
 20261029140127_production_deadlines aplicada somente no BagSync com autorização. Prazo obrigatório em novas remessas, eventos de prorrogação e recolhimentos vinculados. Não reaplicar. Contrato e evidências: docs/prazos-producao.md.
+20261123125728_production_order_components.sql: aplicada no BagSync em 23/11/2026 para o cadastro real solicitado de Itaitinga. Pedido principal com componentes independentes, inclusão posterior auditada/idempotente, compatibilidade com pedido legado e views de acompanhamento sob RLS. Suíte específica também aprovada no remoto com ROLLBACK. Contrato em docs/pedidos-componentes.md.
+
+20261124125026_historical_production_distributions.sql: aplicada no BagSync em 24/11/2026. Saldo inicial histórico por remessa com data e origem explícitas, RPC restrita/idempotente e compatibilidade de recolhimentos. Sem movimentações de materiais; exclui saldo inicial do checklist/Expedição. Treze suítes locais e suíte específica remota aprovadas com ROLLBACK. Ver docs/distribuicoes-historicas-20261124.md.
+
+20261130120000_optional_shipment_material_quantities.sql: preparada localmente em 30/11/2026 para permitir previsão de material vazia/zero e OK sem quantidade na Expedição. Não aplicada ao BagSync; a regra só terá efeito no servidor após aplicação. Ver docs/expedicao-compacta.md.
