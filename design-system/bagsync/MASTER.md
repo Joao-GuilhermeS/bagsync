@@ -19,6 +19,12 @@ Fonte Inter via next/font; Geist Mono mantida para uso monoespaçado. Números t
 
 ## Interação
 
+### Tema Dark Forest — 30/11/2026
+
+Alternância no cabeçalho com `html.dark`, preferência `localStorage.theme` (`light`/`dark`) e preferência do sistema na primeira visita. Inicialização antes da pintura; sincronização entre abas e fallback quando armazenamento está bloqueado. Tokens em `src/app/globals.css`: fundo #0B1210, superfícies #141F1C, hover #1B2925, campos #0E1614, bordas #22332E, texto #F1F5F4/#94A39E/#64746F. CTA #10B981 com texto #062419 e hover #059669. Séries do gráfico #94A3B8/#10B981/#84CC16. Esta opção substitui a restrição anterior de tema exclusivamente claro; layout e regras operacionais permanecem.
+
+Validação do incremento: lint, TypeScript, seis cenários de inicialização (incluindo armazenamento bloqueado) e diff sem erros. Build compilou e gerou 40 páginas, mas foi interrompido pelo aviso de segurança do Next.js 16.4.3; repetição bloqueada por EPERM na pasta .next. Navegador automatizado não iniciou no ambiente restrito; validação visual aprovada pelo responsável em 30/11/2026, com autorização para versionar. Sem dependências novas ou publicação automática.
+
 - Controles principais com área mínima de 44 px; rótulos visíveis e foco destacado.
 - Formulários em diálogo nativo, com título acessível, fechamento explícito/Escape e retorno de foco.
 - Navegação lateral no desktop; barra inferior e menu completo no mobile, respeitando área segura.

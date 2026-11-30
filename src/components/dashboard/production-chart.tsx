@@ -42,8 +42,8 @@ export function ProductionChart({models,stage,compact=false}:{models:ModelMetric
     <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{width:600,height:compact?160:320}}>
      <BarChart data={visible} margin={{top:14,right:12,bottom:10,left:4}} barGap={5} accessibilityLayer>
       <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 5"/>
-      <XAxis dataKey="id" axisLine={false} tickLine={false} interval={0} tickMargin={14} tick={{fontSize:compact?10:12,fill:"#64748b"}} tickFormatter={value=>{const name=visible.find(row=>row.id===value)?.name??"";return name.length>18?`${name.slice(0,17)}…`:name;}}/>
-      <YAxis domain={[0,1000000]} ticks={ticks} axisLine={false} tickLine={false} width={78} tick={{fontSize:11,fill:"#64748b"}} tickFormatter={value=>formatQuantity(labels[ticks.indexOf(value)]??"0")}/>
+      <XAxis dataKey="id" axisLine={false} tickLine={false} interval={0} tickMargin={14} tick={{fontSize:compact?10:12,fill:"var(--text-secondary)"}} tickFormatter={value=>{const name=visible.find(row=>row.id===value)?.name??"";return name.length>18?`${name.slice(0,17)}…`:name;}}/>
+      <YAxis domain={[0,1000000]} ticks={ticks} axisLine={false} tickLine={false} width={78} tick={{fontSize:11,fill:"var(--text-secondary)"}} tickFormatter={value=>formatQuantity(labels[ticks.indexOf(value)]??"0")}/>
       <Tooltip cursor={{fill:"var(--mint)",fillOpacity:0.35}} content={info=><ModelTooltip active={info.active} row={info.payload?.[0]?.payload as ChartRow|undefined} stage={stage}/>}/>
       {stages.map(item=><Bar key={item.key} dataKey={`${item.key}Plot`} name={item.label} fill={item.color} radius={[5,5,0,0]} maxBarSize={46} isAnimationActive={!reduced} animationDuration={350} animationEasing="ease-out"/>)}
      </BarChart>

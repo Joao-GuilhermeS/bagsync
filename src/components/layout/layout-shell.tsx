@@ -8,6 +8,7 @@ import type {Role,AccessContext} from "@/lib/auth/authorization";
 import {navigationFor, navigationLocation, type NavItem} from "@/lib/navigation";
 import {Icon} from "../ui/icon";
 import {ToastProvider} from "../ui/toast";
+import {ThemeToggle} from "./theme-toggle";
 
 const labels = {gerente_logistico:"Gerente Logístico", motorista:"Motorista / Entregador", gestor:"Gestor"};
 
@@ -58,6 +59,7 @@ export function LayoutShell({company, role, logout, children,access}: {company:s
             <span className="hidden rounded-full border bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 md:inline-flex">{labels[role]}</span>
             <span className="hidden size-10 place-items-center rounded-full bg-mint text-xs font-semibold text-olive lg:grid" aria-label={labels[role]}>{initials}</span>
             <div className="hidden lg:block">{logout}</div>
+            <ThemeToggle/>
           </div>
         </div>
       </header>

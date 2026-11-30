@@ -9,11 +9,44 @@
   --olive: #00734d;
   --mint: #e6f4ea;
   --border: #e2e8f0;
+  --surface: #fff;
+  --surface-hover: #f1f5f9;
+  --input: #fff;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+  --primary-foreground: #fff;
+  --dashboard-primary: #1b3b2b;
   --chart-ordered: #0f172a;
   --chart-production: #00875a;
   --chart-ready: #6b9c37;
 }
+.dark {
+  color-scheme: dark;
+  --background: #0b1210;
+  --foreground: #f1f5f4;
+  --forest: var(--foreground);
+  --surface: #141f1c;
+  --surface-hover: #1b2925;
+  --input: #0e1614;
+  --border: #22332e;
+  --text-secondary: #94a39e;
+  --text-muted: #64746f;
+  --primary: #10b981;
+  --primary-foreground: #062419;
+  --olive: #34d399;
+  --mint: rgb(16 185 129 / 14%);
+  --dashboard-primary: #10b981;
+  --chart-ordered: #94a3b8;
+  --chart-production: #10b981;
+  --chart-ready: #84cc16;
+}
 @theme inline {
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-input: var(--input);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-primary-foreground: var(--primary-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-forest: var(--forest);
@@ -43,13 +76,14 @@
   dialog::backdrop { background: rgb(16 32 22 / 50%); backdrop-filter: blur(2px); }
 }
 @layer components {
-  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-[background-color,box-shadow,transform] duration-200 ease-in-out hover:bg-olive active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
-  .btn-secondary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border bg-white px-4 py-3 text-sm font-medium text-forest transition-[background-color,box-shadow,transform] duration-200 ease-in-out hover:bg-mint active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
-  .surface { @apply rounded-2xl border bg-white shadow-sm; }
+  .btn-primary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-[background-color,box-shadow,transform] duration-200 ease-in-out hover:bg-olive active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
+  .dark .btn-primary:hover { background: #059669; }
+  .btn-secondary { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border bg-surface px-4 py-3 text-sm font-medium text-forest transition-[background-color,box-shadow,transform] duration-200 ease-in-out hover:bg-mint active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100; }
+  .surface { @apply rounded-2xl border bg-surface shadow-sm; }
   .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.14em] text-olive; }
   .page-title { @apply text-2xl font-semibold tracking-tight sm:text-3xl; }
-  .field-input { @apply min-h-12 w-full rounded-xl border bg-white px-3 py-2 text-base text-slate-900; }
-  .dialog-panel { @apply fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-lg overflow-y-auto border-0 bg-white p-0 shadow-2xl; }
+  .field-input { @apply min-h-12 w-full rounded-xl border bg-input px-3 py-2 text-base text-foreground; }
+  .dialog-panel { @apply fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-lg overflow-y-auto border-0 bg-surface p-0 shadow-2xl; }
 }
 @keyframes page-enter {
   from { opacity: 0; transform: translateY(12px); }
@@ -57,6 +91,26 @@
 }
 @layer utilities {
   .animate-page-enter { animation: page-enter 240ms ease-out both; }
+  /* Compatibility for existing screens, without changing their layout/classes. */
+  .dark .bg-white { background-color: var(--surface); }
+  .dark :is(.bg-slate-50, .bg-slate-100) { background-color: var(--surface-hover); }
+  .dark .bg-slate-200 { background-color: var(--border); }
+  .dark :is(.text-slate-700, .text-slate-900) { color: var(--foreground); }
+  .dark :is(.text-slate-500, .text-slate-600) { color: var(--text-secondary); }
+  .dark :is(.text-slate-300, .text-slate-400) { color: var(--text-muted); }
+  .dark :is(.border-slate-200, .border-slate-300) { border-color: var(--border); }
+  .dark :is(.hover\:bg-slate-50, .hover\:bg-white):hover { background-color: var(--surface-hover); }
+  .dark :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { background-color: var(--input); color: var(--foreground); }
+  .dark :is(input, textarea)::placeholder { color: var(--text-muted); }
+  .dark :is(.bg-emerald-50, .bg-teal-50) { background-color: var(--mint); }
+  .dark .bg-mint { box-shadow: inset 0 0 0 1px var(--border); }
+  .dark :is(.text-emerald-900, .text-teal-900) { color: var(--olive); }
+  .dark .bg-amber-50 { background-color: rgb(245 158 11 / 14%); }
+  .dark :is(.text-amber-800, .text-amber-900, .text-amber-950) { color: #fbbf24; }
+  .dark :is(.bg-red-50, .bg-rose-50) { background-color: rgb(244 63 94 / 14%); }
+  .dark :is(.text-red-700, .text-red-800, .text-red-900, .text-rose-800) { color: #fda4af; }
+  .dark .bg-indigo-50 { background-color: rgb(129 140 248 / 14%); }
+  .dark .text-indigo-800 { color: #a5b4fc; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
