@@ -27,6 +27,7 @@ export async function saveChecklist(_previous:ChecklistState,form:FormData):Prom
   if(error)return {success:false,message:error.code==="23505"?"Este identificador já foi cadastrado. Confira a lista antes de iniciar outro item.":catalogError(error.code)};
   if(!data?.length)return {success:false,message:"Item não encontrado ou sem permissão."};
  }catch{return {success:false,message:"Resultado não confirmado. Confira a lista antes de tentar novamente; não inicie outro item sem verificar."};}
+ revalidatePath("/painel/cadastros/bolsas");
  revalidatePath(`/painel/cadastros/bolsas/${item.bag_id}/checklist`);
  return {success:true,message:"Checklist salvo. As remessas existentes e o estoque foram preservados."};
 }

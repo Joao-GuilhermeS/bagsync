@@ -2,7 +2,7 @@
 
 ## Entrega em 26/10/2026
 
-Objetivo: permitir configurar o checklist de saída de cada modelo usando o banco já aplicado. Acesso em **Cadastros → Bolsas → Consultar checklist de saída**, na rota `/painel/cadastros/bolsas/[id]/checklist`.
+Objetivo: permitir configurar o checklist de saída de cada modelo usando o banco já aplicado. Acesso em **Cadastros → Bolsas**, expandindo o checklist no próprio modelo. A rota `/painel/cadastros/bolsas/[id]/checklist` permanece como redirecionamento compatível.
 
 Escopo e aceite: consultar itens paginados, incluir e editar material/posição, ativar e desativar para novas remessas. O nome exibido no checklist é obtido do material selecionado, sem campo separado para rótulo. Gerente Logístico altera; Motorista e Gestor consultam. Empresas isoladas por filtros e RLS. Não movimentar estoque nem reescrever remessas existentes. Não houve migração ou instalação de dependências neste incremento.
 
@@ -15,9 +15,11 @@ O checklist é separado da composição quantitativa. Não exige quantidade por 
 - Ação de servidor verifica identidade e perfil antes da gravação. Empresa é obtida da sessão. Alterações restringem empresa, modelo e ID do item; FKs/RLS reforçam integridade no banco.
 - Validação aceita somente inclusão/edição, UUIDs e posição inteira não negativa dentro do limite PostgreSQL. O servidor busca o nome do material da empresa autenticada e o usa como rótulo do checklist; não aceita um nome separado enviado pelo formulário. Campos extras de empresa, perfil ou quantidade não são utilizados.
 - Cada inclusão recebe ID estável no formulário. Uma repetição não cria segunda linha com o mesmo ID; resultado incerto orienta conferir a lista. Isso não equivale a operação offline ou persistência da intenção após recarregar a página.
-- Após incluir, o formulário fica bloqueado até selecionar “Adicionar outro item”, que recarrega a página para iniciar nova inclusão. Não há exclusão física pela interface; a desativação atende à retirada de itens de futuras remessas.
+- Checklist e modelo agora aparecem juntos em Cadastros → Bolsas. Cada modelo expande sua lista de itens, com inclusão e edição sem navegar para uma segunda tela. A rota antiga do checklist redireciona ao modelo correspondente já expandido.
+- Após incluir, “Adicionar outro item” limpa somente o formulário e cria um novo ID de solicitação; não recarrega a página. Isso permite incluir vários itens em sequência sem reaproveitar o ID anterior.
+- A unificação é somente de interface: não altera nem recria os itens existentes, inclusive o cadastro do modelo Quixelô, e não modifica os snapshots de remessas. Não há exclusão física pela interface; a desativação atende à retirada de itens de futuras remessas.
 
-Arquivos principais: `src/lib/checklists/{validation,data}.ts`, `src/app/painel/cadastros/bolsas/checklist-{actions,form}.tsx` (ação em `.ts`), página `[id]/checklist/page.tsx` e link na lista de modelos. Testes em `tests/checklists.test.mjs` e `tests/http-access.mjs`.
+Arquivos principais: `src/lib/checklists/{validation,data}.ts`, `src/app/painel/cadastros/[catalog]/page.tsx`, `src/app/painel/cadastros/bolsas/checklist-{actions,form}.tsx` (ação em `.ts`) e o redirecionamento `[id]/checklist/page.tsx`. Testes em `tests/checklists.test.mjs` e `tests/http-access.mjs`.
 
 ## Validação real
 
@@ -54,3 +56,7 @@ Validação real: `node --test tests/checklists.test.mjs` (4 aprovados), ESLint 
 ### Quantidade padrão para expedição — 10/12/2026
 
 O cadastro de cada item permite definir uma quantidade padrão opcional. Ela aparece preenchida na conferência da nova expedição e pode ser ajustada antes de emitir; quando estiver correta, a pessoa confirma com **OK**. Zero ou campo vazio significa que não há sugestão. A quantidade não é multiplicada pela quantidade de bolsas e não altera a composição nem o estoque. A migração `20261210160321_checklist_default_expedition_quantities.sql` adiciona o campo ao modelo; remessas e snapshots anteriores permanecem intactos.
+
+### Checklist integrado ao modelo — 10/12/2026
+
+Na lista de modelos de bolsa, cada modelo expande o próprio checklist e permite incluir ou editar itens sem sair do cadastro. A rota anterior de checklist permanece como redirecionamento de compatibilidade para o mesmo modelo expandido. A inclusão sequencial reinicia apenas o formulário com um novo ID de solicitação, sem recarga de página. Os dados já cadastrados do modelo Quixelô e os snapshots das remessas permanecem preservados.

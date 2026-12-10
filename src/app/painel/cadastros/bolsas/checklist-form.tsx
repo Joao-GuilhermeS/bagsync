@@ -1,11 +1,15 @@
 "use client";
 import {PendingButton} from "@/components/ui/pending-button";
 import {useActionToast} from "@/components/ui/toast";
-import {useActionState,useId} from "react";
+import {useActionState,useId,useState} from "react";
 import {saveChecklist} from "./checklist-actions";
 export type ChecklistItem={id:string;material_id:string;label:string;position:number;active:boolean;default_quantity:string|null;input_type:"checkbox"|"text"|null};
 type Props={bagId:string;requestId:string;materials:{id:string;name:string}[];item?:ChecklistItem};
-export function ChecklistForm({bagId,requestId,materials,item}:Props) {
+export function ChecklistForm(props:Props) {
+ const [session,setSession]=useState({key:0,requestId:props.requestId});
+ return <ChecklistFormSession key={session.key} {...props} requestId={session.requestId} onAddAnother={()=>setSession({key:session.key+1,requestId:crypto.randomUUID()})}/>;
+}
+function ChecklistFormSession({bagId,requestId,materials,item,onAddAnother}:Props&{onAddAnother:()=>void}) {
  const [state,action,pending]=useActionState(saveChecklist,{success:false,message:""});
  const prefix=useId();
  useActionToast(state);
@@ -20,6 +24,6 @@ export function ChecklistForm({bagId,requestId,materials,item}:Props) {
    <label className="flex min-h-11 items-center gap-3"><input name="active" type="checkbox" value="sim" defaultChecked={item?.active??true} className="size-5"/>Ativo para novas remessas</label>
   </fieldset>
   {state.message&&<p role={state.success?undefined:"alert"} className="rounded-lg bg-slate-100 p-3 text-sm">{state.message}</p>}
-  {!item&&state.success?<button type="button" onClick={()=>window.location.reload()} className="min-h-11 rounded-lg bg-teal-800 px-4 text-white">Adicionar outro item</button>:<PendingButton pending={pending} pendingLabel="Salvando…" disabled={pending||!materials.length} className="min-h-11 rounded-lg bg-teal-800 px-4 text-white disabled:opacity-50">{item?"Salvar item":"Adicionar ao checklist"}</PendingButton>}
+  {!item&&state.success?<button type="button" onClick={onAddAnother} className="min-h-11 rounded-lg bg-teal-800 px-4 text-white">Adicionar outro item</button>:<PendingButton pending={pending} pendingLabel="Salvando…" disabled={pending||!materials.length} className="min-h-11 rounded-lg bg-teal-800 px-4 text-white disabled:opacity-50">{item?"Salvar item":"Adicionar ao checklist"}</PendingButton>}
  </form>;
 }
