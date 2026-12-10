@@ -50,3 +50,7 @@ Criação de remessa, previsto manual, envio parcial/✓, pendências por item e
 O campo separado “Nome no checklist” foi removido do formulário. Ao incluir ou editar, a ação busca o nome do material dentro da empresa autenticada e o salva como rótulo; o cliente não define esse valor. Não houve migração. Alterações no modelo não reescrevem snapshots das remessas existentes.
 
 Validação real: `node --test tests/checklists.test.mjs` (4 aprovados), ESLint nos arquivos alterados, `npm run build` e `git diff --check` aprovados. Sem gravação em banco, teste autenticado ou inspeção visual neste incremento; nenhum commit ou push executado.
+
+### Quantidade padrão para expedição — 10/12/2026
+
+O cadastro de cada item permite definir uma quantidade padrão opcional. Ela aparece preenchida na conferência da nova expedição e pode ser ajustada antes de emitir; quando estiver correta, a pessoa confirma com **OK**. Zero ou campo vazio significa que não há sugestão. A quantidade não é multiplicada pela quantidade de bolsas e não altera a composição nem o estoque. A migração `20261210160321_checklist_default_expedition_quantities.sql` adiciona o campo ao modelo; remessas e snapshots anteriores permanecem intactos.

@@ -1,6 +1,6 @@
 import {parseShipment,parseShipmentChecklist} from "../checklists/shipment-validation.ts";
 import {isUuid} from "../catalogs/validation.ts";
-export type ExpeditionTemplate={id:string;bag_id:string;label:string;material_id:string;unit_symbol:string;input_type:"checkbox"|"text"|null;position:number};
+export type ExpeditionTemplate={id:string;bag_id:string;label:string;material_id:string;unit_symbol:string;input_type:"checkbox"|"text"|null;position:number;default_quantity:string|null};
 export type ExpeditionOptions={orders:{id:string;name:string;bag_id:string}[];models:{id:string;name:string}[];workshops:{id:string;name:string}[];templates:ExpeditionTemplate[]};
 export type ChecklistDraft={expected:string;mode:"pending"|"complete"|"partial";quantity:string;text:string};
 export const emptyDraft=():ChecklistDraft=>({expected:"",mode:"pending",quantity:"",text:""});

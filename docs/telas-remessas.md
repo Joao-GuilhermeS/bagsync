@@ -49,3 +49,7 @@ Nenhuma dependência instalada ou dado permanente de teste criado. Alterações 
 - `git diff --check`: sem erros; avisos de normalização LF/CRLF conforme configuração Git.
 
 Não foi feito teste de criação com sessão real nem verificação visual/mobile em navegador. Os resultados acima correspondem ao incremento inicial das remessas. Migrações de tipos/respostas e novos testes SQL foram aplicados/executados posteriormente; evidências atualizadas em [controle de saída](controle-saida.md). A validação autenticada continua pendente.
+
+## Sugestão de quantidade do checklist — 10/12/2026
+
+Itens do checklist podem guardar uma quantidade padrão de distribuição. Nova remessa preenche essa quantidade para o operador; o campo continua editável e **OK** confirma o envio do saldo sugerido. Sem padrão, o campo segue opcional. A quantidade configurada é copiada para o novo snapshot e não é calculada a partir da quantidade de bolsas. Não há atualização retroativa de remessas existentes.

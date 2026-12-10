@@ -18,7 +18,7 @@ async function ChecklistContent({params,searchParams}:Props) {
  const page=pageNumber((await searchParams).pagina);
  const [bag,checklist,materials]=await Promise.all([
   client.from("bags").select("name").eq("company_id",access.companyId).eq("id",id).maybeSingle(),
-  client.from("bag_checklist_items").select("id,material_id,label,position,active,input_type",{count:"exact"}).eq("company_id",access.companyId).eq("bag_id",id).order("position").order("id").range((page-1)*25,page*25-1),
+  client.from("bag_checklist_items").select("id,material_id,label,position,active,input_type,default_quantity::text",{count:"exact"}).eq("company_id",access.companyId).eq("bag_id",id).order("position").order("id").range((page-1)*25,page*25-1),
   checklistMaterials(client,access.companyId)
  ]);
  if(bag.error||checklist.error)throw new Error("Não foi possível carregar o checklist.");if(!bag.data)notFound();
