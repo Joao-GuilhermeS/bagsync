@@ -11,12 +11,12 @@ Esta regra substitui a limitação comercial de um único modelo por pedido. O n
 1. Cadastrar os modelos/fichas técnicas dos produtos e o checklist de cada um em Modelos.
 2. Criar pedido com nome e uma ou mais linhas: nome do componente, modelo/ficha técnica, quantidade inteira positiva.
 3. A listagem mostra o pedido principal uma vez, seus componentes e o total de peças.
-4. Acompanhar pedido mostra por componente: previsto, distribuído na primeira saída válida, recolhido, diferença para o previsto e situação. Excedente fica sinalizado na linha, sem compensar a pendência de outro produto.
+4. Acompanhar pedido mostra por componente: previsto, distribuído na primeira conferência emitida, recolhido, diferença para o previsto e situação. Uma conferência conta mesmo quando não há baixa física de insumos. Excedente fica sinalizado na linha, sem compensar a pendência de outro produto.
 5. Adicionar componente abre o mesmo formulário no pedido existente. Acréscimo é transacional, auditado por lote e idempotente. Não modifica previsão de componentes antigos, remessas ou estoque.
 6. Na Expedição e no motorista, a opção operacional identifica Pedido · Componente. Cada remessa seleciona um componente e herda o checklist de seu modelo. Componentes com fichas técnicas diferentes devem selecionar modelos diferentes. Modelos são definições reutilizáveis; respostas e previsões da remessa continuam sendo snapshots individuais.
 7. Pedidos antigos continuam consultáveis. Acrescentar componentes a um pedido antigo cria seu agrupamento e mantém o componente original, IDs, previsão e todo o histórico. Não há migração destrutiva nem agrupamento inferido de pedidos diferentes.
 
-Não há encerramento automático: quantidade atendida indica apenas que o previsto foi recolhido. Remessas, prazos, parciais, estornos e estoque compartilhado mantêm as regras aprovadas. Total de peças soma produtos contáveis; não é conversão de unidades de insumos.
+Não há encerramento automático: uma linha permanece pendente enquanto o número real de bolsas recolhidas não atender o previsto. A tela informa quantas bolsas faltam; o usuário registra o retorno explícito no histórico do componente. O saldo físico de insumos não bloqueia a conferência nem a distribuição nesta etapa. Total de peças soma produtos contáveis; não é conversão de unidades de insumos.
 
 ## Banco e segurança
 

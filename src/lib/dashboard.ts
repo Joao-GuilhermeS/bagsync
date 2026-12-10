@@ -20,7 +20,7 @@ export async function dashboardData(client:SupabaseClient,company:string):Promis
   allRows<ActiveWorkshop&{received_quantity:string}>("production_tracking","bag_id,workshop_id,remaining_quantity,received_quantity",["order_id","workshop_id"]),
   client.from("inventory_operations").select("id,created_at,workshop_id,order_id").eq("company_id",company).eq("kind","bag_receipt").order("created_at",{ascending:false}).order("id").limit(5),
   allRows<{bag_id:string;deadline_status:string}>("production_deadlines","bag_id,deadline_status",["kit_id"]),
-  allRows<{id:string;bag_id:string}>("shipment_kits","id,bag_id",["id"]),
+  allRows<{id:string;bag_id:string;excluded_at:string|null}>("shipment_kits","id,bag_id,excluded_at",["id"]),
   allRows<{kit_id:string;status:string}>("shipment_kit_status","kit_id,status",["kit_id"]),
  ]);
  if(recent.error)throw new Error("Não foi possível atualizar os recolhimentos recentes.");
@@ -38,7 +38,7 @@ export async function dashboardData(client:SupabaseClient,company:string):Promis
   events=recent.data.map(op=>({id:op.id,date:op.created_at,model:models.find(model=>model.id===o.data.find(order=>order.id===op.order_id)?.bag_id)?.name??"Modelo indisponível",workshop:w.data.find(row=>row.id===op.workshop_id)?.name??"Facção",order:o.data.find(row=>row.id===op.order_id)?.name??"Pedido",quantity:String(s.data.find(row=>row.operation_id===op.id)?.quantity??"0"),reversed:r.data.some(row=>row.reversal_of===op.id)}));
  }
  const alerts:DashboardData["alerts"]=deadlines.flatMap(row=>row.deadline_status==="a_vencer"||row.deadline_status==="atrasado"||row.deadline_status==="sem_prazo"?[{bag_id:row.bag_id,kind:row.deadline_status}]:[]);
- const kitModels=new Map(kits.map(kit=>[kit.id,kit.bag_id]));
+ const kitModels=new Map(kits.filter(kit=>!kit.excluded_at).map(kit=>[kit.id,kit.bag_id]));
  for(const row of statuses){const model=kitModels.get(row.kit_id);if(model&&row.status==="incompleto")alerts.push({bag_id:model,kind:"incompleto"});}
  return {models:metrics,received:summarizeModels(metrics).ready,recent:events,workshops:production,alerts};
 }

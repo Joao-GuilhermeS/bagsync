@@ -10,9 +10,10 @@ import {shipmentAnswerItems} from "@/lib/checklists/submission-data";
 import {ShipmentChecklistForm} from "../../checklist-form";
 async function Fill({params}:{params:Promise<{id:string}>}) {
  const {access,client}=await workspace();const {id}=await params;if(!isUuid(id))notFound();
- const kit=await client.from("shipment_kits").select("id,order_id,workshop_id,historical_distributed_on").eq("company_id",access.companyId).eq("id",id).maybeSingle();
+ const kit=await client.from("shipment_kits").select("id,order_id,workshop_id,historical_distributed_on,excluded_at").eq("company_id",access.companyId).eq("id",id).maybeSingle();
  if(kit.error)throw new Error("Não foi possível consultar a remessa.");if(!kit.data)notFound();
  if(kit.data.historical_distributed_on)return <section className="surface max-w-2xl space-y-4 p-5"><h1 className="text-xl font-semibold">Distribuição histórica</h1><p>Este registro inicial não possui conferência de materiais nem emissão de romaneio. O recolhimento pode ser registrado no fluxo do motorista.</p><Link href={`/painel/expedicao/${id}`} className="btn-secondary">Consultar distribuição</Link></section>;
+ if(kit.data.excluded_at)return <section className="surface max-w-2xl space-y-4 p-5"><h1 className="text-xl font-semibold">Expedição retirada do planejamento</h1><p>Esta remessa foi arquivada e não aceita novas conferências. Seu histórico e lançamentos continuam disponíveis para consulta.</p><Link href={`/painel/remessas/${id}`} className="btn-secondary">Consultar histórico</Link></section>;
  if(!hasFeature(access,"expedicao"))return <p>A saída é preenchida na Expedição pelo Gerente Logístico. Seu perfil permite consultar o romaneio. <Link className="underline" href={`/painel/expedicao/${id}`}>Consultar remessa</Link></p>;
  const [items,workshop,order,review]=await Promise.all([
   shipmentAnswerItems(client,access.companyId,id),
