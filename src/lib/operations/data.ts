@@ -19,6 +19,19 @@ export async function operationOptions(client:SupabaseClient,company:string):Pro
  const sort=(rows:Option[])=>rows.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
  return {bags:sort(bags),materials:sort(materials.map(m=>({id:m.id,name:`${m.name} (${units.find(u=>u.id===m.unit_id)?.symbol??""})`}))),workshops:sort(workshops),orders:sort(orders)};
 }
+export async function configuredBagOptions(client:SupabaseClient,company:string):Promise<Option[]> {
+ const configuredIds=new Set<string>();
+ for(let offset=0;;offset+=500){
+  const {data,error}=await client.from("bag_checklist_items").select("bag_id").eq("company_id",company).eq("active",true).order("bag_id").range(offset,offset+499);
+  if(error)throw new Error("Falha ao carregar modelos com checklist configurado.");
+  data.forEach(row=>configuredIds.add(row.bag_id));
+  if(data.length<500)break;
+ }
+ if(!configuredIds.size)return [];
+ return (await all<Option>(client,company,"bags","id,name"))
+  .filter(bag=>configuredIds.has(bag.id))
+  .sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+}
 export function operationWarnings(result:unknown):string[] {
  if(!result||typeof result!=="object"||!("warnings" in result)||!Array.isArray(result.warnings))return [];
  return result.warnings.map((warning:Record<string,unknown>)=>{
