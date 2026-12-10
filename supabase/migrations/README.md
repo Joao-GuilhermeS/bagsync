@@ -22,4 +22,6 @@
 
 20261124125026_historical_production_distributions.sql: aplicada no BagSync em 24/11/2026. Saldo inicial histórico por remessa com data e origem explícitas, RPC restrita/idempotente e compatibilidade de recolhimentos. Sem movimentações de materiais; exclui saldo inicial do checklist/Expedição. Treze suítes locais e suíte específica remota aprovadas com ROLLBACK. Ver docs/distribuicoes-historicas-20261124.md.
 
-20261130120000_optional_shipment_material_quantities.sql: preparada localmente em 30/11/2026 para permitir previsão de material vazia/zero e OK sem quantidade na Expedição. Não aplicada ao BagSync; a regra só terá efeito no servidor após aplicação. Ver docs/expedicao-compacta.md.
+20261130120000_optional_shipment_material_quantities.sql: aplicada no BagSync em 10/12/2026. Previsão de material vazia/zero e OK sem quantidade são permitidos na Expedição; itens de texto também completam o saldo restante ao confirmar OK. Ver docs/expedicao-compacta.md.
+
+20261210165403_count_material_optional_dispatches.sql: aplicada no BagSync em 10/12/2026. Expedições com conferência salva contam como produção distribuída mesmo sem baixa opcional de estoque; complementos do kit incompleto mantêm a quantidade original, sem duplicar bolsas. Confirmado no projeto Supabase BagSync (ppgeveafuhgoymtvvrya).
