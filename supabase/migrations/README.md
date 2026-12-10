@@ -26,4 +26,4 @@
 
 20261210165403_count_material_optional_dispatches.sql: aplicada no BagSync em 10/12/2026. Expedições com conferência salva contam como produção distribuída mesmo sem baixa opcional de estoque; complementos do kit incompleto mantêm a quantidade original, sem duplicar bolsas. Confirmado no projeto Supabase BagSync (ppgeveafuhgoymtvvrya).
 
-20261210172037_exclude_shipment_from_planning.sql: preparada localmente em 10/12/2026. Registra checklist e quantidades expedidas sem validar nem movimentar o estoque de insumos; os totais de pedidos e a conclusão por recolhimento continuam operacionais. Também adiciona retirada auditável da remessa ao planejamento central. Ainda não aplicada no projeto remoto.
+20261210172037_exclude_shipment_from_planning.sql: aplicada no BagSync em 10/12/2026. Registra checklist e quantidades expedidas sem validar nem movimentar o estoque de insumos; os totais de pedidos e a conclusão por recolhimento continuam operacionais. Também adiciona retirada auditável da remessa ao planejamento central. Verificação no projeto: migração registrada, coluna excluded_at presente e função submit_shipment_checklist sem chamada a record_kit_delivery.
