@@ -31,7 +31,7 @@ Não há encerramento automático: uma linha permanece pendente enquanto o núme
 
 ## Implantação e validação
 
-Migration nova `20261123125728_production_order_components.sql`, gerada pela CLI e aplicada no BagSync em 23/11/2026 para atender ao cadastro real de Itaitinga solicitado pelo responsável. Registro de versão persistido no histórico Supabase. A interface local ainda precisa de publicação. A tela informa a ausência da atualização de banco, em vez de apresentar pedidos vazios silenciosamente.
+Migration nova `20261123125728_production_order_components.sql`, gerada pela CLI e aplicada no BagSync em 23/11/2026 para atender ao cadastro real de Itaitinga solicitado pelo responsável. Registro de versão persistido no histórico Supabase. A interface foi publicada no projeto Vercel `bagsync-rl` em 11/12/2026; a atualização de banco continua detectada pela tela, em vez de apresentar pedidos vazios silenciosamente.
 
 Validação local concluída:
 
