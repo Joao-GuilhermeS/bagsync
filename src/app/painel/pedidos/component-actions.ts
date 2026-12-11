@@ -13,10 +13,10 @@ export async function saveOrderComponents(_previous:TransactionState,form:FormDa
  try{
   const client=await createClient();
   const bagIds=[...new Set(input.components.map(component=>component.bag_id))];
-  const configured=await client.from("bag_checklist_items").select("bag_id").eq("company_id",access.companyId).eq("active",true).in("bag_id",bagIds);
-  if(configured.error)return fail("Não foi possível validar os checklists dos modelos.");
-  const configuredIds=new Set(configured.data.map(row=>row.bag_id));
-  if(bagIds.some(bagId=>!configuredIds.has(bagId)))return fail("Selecione apenas modelos com checklist ativo no cadastro de bolsas.");
+  const available=await client.from("bags").select("id").eq("company_id",access.companyId).in("id",bagIds);
+  if(available.error)return fail("Não foi possível validar os modelos do pedido.");
+  const availableIds=new Set(available.data.map(row=>row.id));
+  if(bagIds.some(bagId=>!availableIds.has(bagId)))return fail("Selecione modelos cadastrados na sua empresa.");
   const args={p_request_key:input.requestKey,p_components:input.components};
   const {data,error}=input.groupId?await client.rpc("add_production_components",{...args,p_group_id:input.groupId}):await client.rpc("create_production_group",{...args,p_name:input.name});
   if(error){

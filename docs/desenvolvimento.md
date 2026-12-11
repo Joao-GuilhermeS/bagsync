@@ -103,3 +103,10 @@ Base 051fc54 confirmada. Consulta e manutenção de composição por modelo impl
 ## Incremento 6 — exportações
 
 Base e978213 verificada. Implementados romaneios PDF e extratos CSV sob sessão/RLS; migração aditiva 20261025233431 com RPC SECURITY INVOKER para snapshot consistente. 24 testes Node, SQL antes/depois, lint/TypeScript/build e HTTP sem sessão passaram. PDF de 8 páginas revisado visualmente; sem dados de teste persistentes. [Arquivos, limitações e checkpoint](exportacoes.md).
+
+## Pedidos e componentes: checklist independente
+
+Pedidos e componentes podem ser criados com qualquer modelo cadastrado da empresa, mesmo antes de configurar seu checklist. A ação valida o vínculo do modelo com a empresa e a RPC mantém as mesmas regras. Checklist permanece por modelo e é necessário para preparar expedições; criar pedido/componente não lê checklist, reserva materiais nem movimenta estoque.
+### Pedidos e componentes: checklist independente
+
+Pedidos e componentes podem ser criados com qualquer modelo cadastrado da empresa, mesmo antes de configurar seu checklist. A ação valida o vínculo do modelo com a empresa e a RPC mantém as mesmas regras. Checklist permanece por modelo e é necessário para preparar expedições; criar pedido/componente não lê checklist, reserva materiais nem movimenta estoque.

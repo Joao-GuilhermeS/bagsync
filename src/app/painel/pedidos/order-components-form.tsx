@@ -19,7 +19,7 @@ export function OrderComponentsForm({requestKey,models,groupId}:{requestKey:stri
   <input type="hidden" name="request_key" value={requestKey}/>{groupId&&<input type="hidden" name="group_id" value={groupId}/>}
   <fieldset disabled={pending||state.uncertain} className="min-w-0 space-y-5">
    {!groupId&&<div><label htmlFor={`${prefix}-name`} className="mb-2 block text-sm font-medium">Nome do pedido / prefeitura</label><input id={`${prefix}-name`} name="name" required maxLength={120} className="field-input" placeholder="Ex.: Itaitinga"/></div>}
-   <div><h3 className="font-semibold">{groupId?"Novos componentes":"Componentes do pedido"}</h3><p className="mt-1 text-sm leading-6 text-slate-500">Cada componente tem quantidade e acompanhamento próprios. O checklist vem do modelo selecionado. <Link href="/painel/modelos" className="font-medium text-primary underline">Cadastrar modelos e checklists</Link></p></div>
+   <div><h3 className="font-semibold">{groupId?"Novos componentes":"Componentes do pedido"}</h3><p className="mt-1 text-sm leading-6 text-slate-500">Cada componente tem quantidade, modelo e acompanhamento próprios. Pedido e estoque não dependem do checklist. Configure o checklist de cada modelo antes de preparar expedições. <Link href="/painel/modelos" className="font-medium text-primary underline">Cadastrar modelos e checklists</Link></p></div>
    <div className="divide-y rounded-xl border border-slate-200 bg-white">{rows.map((row,index)=><div key={row} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
     <div><label htmlFor={`${prefix}-label-${row}`} className="mb-1 block text-xs font-medium">Componente {index+1}</label><input id={`${prefix}-label-${row}`} name="component_name" required maxLength={120} className="field-input" placeholder="Ex.: Bolsa infantil ou estojo"/></div>
     <div><label htmlFor={`${prefix}-model-${row}`} className="mb-1 block text-xs font-medium">Modelo / ficha técnica</label><select id={`${prefix}-model-${row}`} name="component_bag_id" required defaultValue="" className="field-input"><option value="" disabled>Selecione</option>{models.map(model=><option key={model.id} value={model.id}>{model.name}</option>)}</select></div>
@@ -28,7 +28,7 @@ export function OrderComponentsForm({requestKey,models,groupId}:{requestKey:stri
    </div>)}</div>
    <button type="button" className="btn-secondary" disabled={rows.length>=50} onClick={()=>setRows([...rows,next.current++])}>+ Adicionar componente</button>
   </fieldset>
-  {!models.length&&<p className="text-sm text-amber-900">Cadastre os modelos dos produtos e seus checklists antes de salvar o pedido.</p>}
+  {!models.length&&<p className="text-sm text-amber-900">Cadastre os modelos dos produtos antes de salvar o pedido.</p>}
   {state.message&&<p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950">{state.message}</p>}
   {state.uncertain&&<p className="text-sm text-slate-500">A tentativa original foi preservada. Se recarregar, consulte o pedido antes de enviar novamente.</p>}
   <PendingButton pending={pending} pendingLabel="Salvando…" disabled={pending||!models.length} className="btn-primary">{state.uncertain?"Repetir mesma tentativa":groupId?"Acrescentar componentes":"Criar pedido"}</PendingButton>

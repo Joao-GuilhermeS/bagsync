@@ -8,9 +8,9 @@ Esta regra substitui a limitação comercial de um único modelo por pedido. O n
 
 ## Funcionamento
 
-1. Cadastrar os modelos/fichas técnicas dos produtos e o checklist de cada um em Modelos.
+1. Cadastrar os modelos/fichas técnicas dos produtos. O checklist de cada modelo pode ser configurado antes ou depois da criação do pedido.
 2. Criar pedido com nome e uma ou mais linhas: nome do componente, modelo/ficha técnica, quantidade inteira positiva.
-   O seletor mostra apenas modelos que tenham ao menos um item ativo no checklist do cadastro de bolsas. A mesma regra é conferida no servidor; modelos sem checklist continuam disponíveis para configuração, mas não podem ser escolhidos como novos componentes.
+   O seletor mostra todos os modelos cadastrados da empresa. Criar o pedido/componente não depende do checklist nem movimenta o estoque. Cada checklist continua associado ao seu modelo e deve ser configurado antes de preparar expedições daquele componente; conferências sem saída física seguem as regras próprias de checklist/remessa.
 3. A listagem mostra o pedido principal uma vez, seus componentes e o total de peças.
 4. Acompanhar pedido mostra por componente: previsto, distribuído na primeira conferência emitida, recolhido, diferença para o previsto e situação. Uma conferência conta mesmo quando não há baixa física de insumos. Excedente fica sinalizado na linha, sem compensar a pendência de outro produto.
 5. Adicionar componente abre o mesmo formulário no pedido existente. Acréscimo é transacional, auditado por lote e idempotente. Não modifica previsão de componentes antigos, remessas ou estoque.

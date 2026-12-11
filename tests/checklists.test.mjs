@@ -10,7 +10,7 @@ function form(changes={}) {
 }
 test("checklist ignora empresa e perfil enviados pelo cliente",()=>{
  const result=parseChecklist(form({company_id:id,role:"gerente_logistico",quantity:"999"}));
- assert.deepEqual(result,{operation:"insert",id,bag_id:id,material_id:id,input_type:"checkbox",position:0,active:true});
+ assert.deepEqual(result,{operation:"insert",id,bag_id:id,material_id:id,input_type:"checkbox",position:0,default_quantity:"0",active:true});
 });
 test("checklist valida referências e posição sem exigir um nome separado nem alterar quantidades de estoque",()=>{
  for(const changes of [{id:"invalido"},{bag_id:""},{material_id:"x"},{position:"-1"},{position:"1.5"},{position:"2147483648"},{position:"NaN"},{operation:"delete"}])assert.throws(()=>parseChecklist(form(changes)));
