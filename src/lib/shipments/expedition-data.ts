@@ -1,5 +1,5 @@
 import type {SupabaseClient} from "@supabase/supabase-js";
-import type {ExpeditionOptions,ExpeditionTemplate} from "./expedition";
+import {ordersWithConfiguredChecklists,type ExpeditionOptions,type ExpeditionTemplate} from "./expedition";
 export async function companyRows<T>(client:SupabaseClient,company:string,table:string,fields:string,order="id"):Promise<T[]>{
  const rows:T[]=[];
  for(let offset=0;;offset+=500){
@@ -17,5 +17,5 @@ export async function expeditionOptions(client:SupabaseClient,company:string):Pr
   companyRows<{id:string;unit_id:string}>(client,company,"materials","id,unit_id"),
   companyRows<{id:string;symbol:string}>(client,company,"measurement_units","id,symbol"),
  ]);
- return {orders:orders.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")),models,workshops:workshops.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")),templates:templates.filter(row=>row.active).map(row=>({...row,unit_symbol:units.find(unit=>unit.id===materials.find(material=>material.id===row.material_id)?.unit_id)?.symbol??""})).sort((a,b)=>a.position-b.position||a.id.localeCompare(b.id))};
+ return {orders:ordersWithConfiguredChecklists(orders,templates).sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")),models,workshops:workshops.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")),templates:templates.filter(row=>row.active).map(row=>({...row,unit_symbol:units.find(unit=>unit.id===materials.find(material=>material.id===row.material_id)?.unit_id)?.symbol??""})).sort((a,b)=>a.position-b.position||a.id.localeCompare(b.id))};
 }
