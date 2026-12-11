@@ -107,6 +107,10 @@ Base e978213 verificada. Implementados romaneios PDF e extratos CSV sob sessão/
 ## Pedidos e componentes: checklist independente
 
 Pedidos e componentes podem ser criados com qualquer modelo cadastrado da empresa, mesmo antes de configurar seu checklist. A ação valida o vínculo do modelo com a empresa e a RPC mantém as mesmas regras. Checklist permanece por modelo e é necessário para preparar expedições; criar pedido/componente não lê checklist, reserva materiais nem movimenta estoque.
+
+## Rotas autenticadas com Cache Components
+
+O layout de `/painel` aguarda `connection()` antes de consultar sessão/permissões. Assim as leituras variáveis do Supabase acontecem na requisição, sem prerender da sessão. A mudança foi motivada por erros `Date.now()` reportados nas funções de produção.
 ### Pedidos e componentes: checklist independente
 
 Pedidos e componentes podem ser criados com qualquer modelo cadastrado da empresa, mesmo antes de configurar seu checklist. A ação valida o vínculo do modelo com a empresa e a RPC mantém as mesmas regras. Checklist permanece por modelo e é necessário para preparar expedições; criar pedido/componente não lê checklist, reserva materiais nem movimenta estoque.
