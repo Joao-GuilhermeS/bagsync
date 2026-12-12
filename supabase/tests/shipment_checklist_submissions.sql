@@ -16,15 +16,17 @@ do $test$
 declare
  cid uuid:=current_setting('test.company')::uuid; b uuid:=current_setting('test.bag')::uuid;
  m uuid:=current_setting('test.material')::uuid; w uuid:=current_setting('test.workshop')::uuid;
- t1 uuid; t2 uuid; oid uuid; kid uuid; i1 uuid; i2 uuid;
+ t1 uuid; t2 uuid; c1 uuid; c2 uuid; oid uuid; kid uuid; i1 uuid; i2 uuid;
  k uuid:=gen_random_uuid(); r jsonb; answers jsonb; op uuid; sid uuid; n bigint;
 begin
  insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Marcação','checkbox') returning id into t1;
  insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Texto','text') returning id into t2;
  oid:=(public.create_production_order(gen_random_uuid(),'__respostas__',b,100)->>'order_id')::uuid;
- kid:=(public.create_shipment_kit(gen_random_uuid(),oid,w,100,jsonb_build_array(jsonb_build_object('template_item_id',t1,'expected_quantity','100'),jsonb_build_object('template_item_id',t2,'expected_quantity','25')),p_due_on=>(now() at time zone 'America/Sao_Paulo')::date+7)->>'kit_id')::uuid;
- select id into i1 from public.shipment_kit_items where kit_id=kid and template_item_id=t1;
- select id into i2 from public.shipment_kit_items where kit_id=kid and template_item_id=t2;
+ select id into c1 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t1;
+ select id into c2 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t2;
+ kid:=(public.create_shipment_kit(gen_random_uuid(),oid,w,100,jsonb_build_array(jsonb_build_object('template_item_id',c1,'expected_quantity','100'),jsonb_build_object('template_item_id',c2,'expected_quantity','25')),p_due_on=>(now() at time zone 'America/Sao_Paulo')::date+7)->>'kit_id')::uuid;
+ select id into i1 from public.shipment_kit_items where kit_id=kid and production_order_checklist_item_id=c1;
+ select id into i2 from public.shipment_kit_items where kit_id=kid and production_order_checklist_item_id=c2;
  perform set_config('test.kit',kid::text,true);perform set_config('test.i1',i1::text,true);perform set_config('test.i2',i2::text,true);
  answers:=jsonb_build_array(jsonb_build_object('kit_item_id',i1,'mode','pending'),jsonb_build_object('kit_item_id',i2,'mode','pending','text','Não enviado: aguardando material'));
  r:=public.submit_shipment_checklist(k,kid,answers,'Anotações gerais');sid:=(r->>'submission_id')::uuid;

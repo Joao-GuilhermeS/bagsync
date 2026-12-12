@@ -15,3 +15,8 @@ test("filtros de transporte e todas preservam a seleção independente",()=>{
  assert.equal(matchesExpeditionFilter(kit,"pendentes"),false);
  assert.equal(matchesExpeditionFilter({...kit,status:"entregues"},"entregues"),true);
 });
+test("pendências permanecem na aba incompletos após a primeira entrega e mostram cada etapa do complemento",()=>{
+ for(const complementStatus of ["incompleto","em_rota","concluido"]){
+  assert.equal(matchesExpeditionFilter({...kit,status:"entregues",complementStatus},"incompletos"),true);
+ }
+});

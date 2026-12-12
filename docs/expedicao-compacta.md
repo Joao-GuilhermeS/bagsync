@@ -10,13 +10,19 @@ Listar remessas em tabela compacta com busca, filtros contados e 12 registros po
 - Pills Todas, Pendentes, Em Trânsito, Kits Incompletos e Entregues. Contadores respeitam busca e escopo pedido/facção. Incompleto pode coexistir com entregue/em trânsito. Busca e status precedem paginação local de 12, sem truncar as consultas existentes por empresa.
 - Checklist compartilhado em criação e complemento: linhas com material/unidade, previsão opcional na criação, quantidade a enviar agora e OK. Sem botão separado de parcial. Digitar quantidade seleciona envio parcial; limpar/zero deixa pendente. OK sem previsão registra a conferência com quantidade zero; com previsão, registra a quantidade restante calculada no servidor. Os valores ficam no histórico do checklist sem baixar materiais do estoque.
 - Complemento não edita lançamentos passados: envia novas quantidades; correções de movimentos existentes continuam por estorno. Previsões históricas não são reescritas.
-- Cadastro técnico do modelo usa tabela compacta com material/unidade, tipo, posição, ativo e edição em gaveta. `/painel/modelos` redireciona ao cadastro existente preservando parâmetros; `/painel/modelos/[id]/checklist` é alias autenticado do checklist. Rotas anteriores permanecem.
+- Cadastro técnico do modelo usa tabela compacta com material/unidade, tipo, posição, ativo e edição em gaveta. `/painel/modelos` apresenta pedidos e checklists independentes por componente; o catálogo de bolsas permanece como padrão reutilizável. O histórico e os snapshots da remessa são preservados.
 
 ## Alerta manual — regra confirmada
 
 O responsável confirmou que o alerta manual pode existir mesmo com todas as quantidades enviadas. Kit Completo exige simultaneamente itens existentes, nenhuma falta quantitativa e nenhum alerta manual ativo. Marcar como Corrigido remove o alerta, mas não elimina faltas, não confirma entrega e não movimenta estoque por si só.
 
 Gerente Logístico marca/desmarca no formulário. Uma remessa com falta quantitativa já aparece em Kits Incompletos sem depender do toggle. Progresso mede itens atendidos quantitativamente: pode mostrar 100% e ainda exigir revisão manual, identificada na linha.
+
+## Complementos e rota
+
+Ao marcar uma saída como incompleta, `shipment_kit_complements` mantém o pedido na aba Incompletos após a confirmação da primeira entrega. A ação Preparar complemento usa os saldos restantes do checklist. A nova submissão é vinculada ao romaneio inicial, registrada como `complemento` e enviada como outro cartão da rota, com o rótulo “Complemento do Pedido …”. Um complemento em rota bloqueia uma segunda emissão até o motorista confirmar a entrega. Depois da confirmação, o estado vira `concluido` quando todos os itens foram atendidos e o alerta manual foi retirado; se restarem quantidades, volta para Incompleto para uma nova viagem. Eventos preservam as transições e os snapshots.
+
+Confirmação de rota aceita tanto remessas legadas com operação de estoque quanto as atuais, que gravam quantidades de checklist sem criar movimentos de insumo. Respostas pendentes ou sem quantidade positiva não liberam cartões ao motorista.
 
 ## Banco e segurança
 

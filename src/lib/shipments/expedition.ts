@@ -1,13 +1,13 @@
 import {parseShipment,parseShipmentChecklist} from "../checklists/shipment-validation.ts";
 import {isUuid} from "../catalogs/validation.ts";
-export type ExpeditionTemplate={id:string;bag_id:string;label:string;material_id:string;unit_symbol:string;input_type:"checkbox"|"text"|null;position:number;default_quantity:string|null};
+export type ExpeditionTemplate={id:string;production_order_id:string;source_template_item_id:string|null;label:string;material_id:string;unit_symbol:string;input_type:"checkbox"|"text"|null;position:number;default_quantity:string|null};
 export type ExpeditionOptions={orders:{id:string;name:string;bag_id:string}[];models:{id:string;name:string}[];workshops:{id:string;name:string}[];templates:ExpeditionTemplate[]};
-type ChecklistAvailability=Pick<ExpeditionTemplate,"bag_id"|"input_type">&{active:boolean};
+type ChecklistAvailability=Pick<ExpeditionTemplate,"production_order_id"|"input_type">&{active:boolean};
 export function ordersWithConfiguredChecklists(orders:readonly ExpeditionOptions["orders"][number][],templates:readonly ChecklistAvailability[]){
- const byModel=new Map<string,ChecklistAvailability[]>();
- for(const item of templates){if(!item.active)continue;const rows=byModel.get(item.bag_id)??[];rows.push(item);byModel.set(item.bag_id,rows);}
- const configured=new Set([...byModel].filter(([,items])=>items.length>0&&items.every(item=>item.input_type==="checkbox"||item.input_type==="text")).map(([bagId])=>bagId));
- return orders.filter(order=>configured.has(order.bag_id));
+ const byOrder=new Map<string,ChecklistAvailability[]>();
+ for(const item of templates){if(!item.active)continue;const rows=byOrder.get(item.production_order_id)??[];rows.push(item);byOrder.set(item.production_order_id,rows);}
+ const configured=new Set([...byOrder].filter(([,items])=>items.length>0&&items.every(item=>item.input_type==="checkbox"||item.input_type==="text")).map(([orderId])=>orderId));
+ return orders.filter(order=>configured.has(order.id));
 }
 export type ChecklistDraft={expected:string;mode:"pending"|"complete"|"partial";quantity:string;text:string};
 export const emptyDraft=():ChecklistDraft=>({expected:"",mode:"pending",quantity:"",text:""});
@@ -28,10 +28,10 @@ export function expeditionTransport(statuses:readonly string[]):TransportState {
  if(active.some(value=>value==="a_entregar"))return "transito";
  return active.length&&active.every(value=>value==="entregue")?"entregues":"pendentes";
 }
-export function mapExpeditionAnswers(answers:ReturnType<typeof parseShipmentChecklist>["p_answers"],snapshot:readonly {id:string;template_item_id:string|null}[]){
+export function mapExpeditionAnswers(answers:ReturnType<typeof parseShipmentChecklist>["p_answers"],snapshot:readonly {id:string;template_item_id?:string|null;production_order_checklist_item_id?:string|null}[]){
  if(snapshot.length!==answers.length)throw new Error("Checklist da remessa divergente.");
  return answers.map(answer=>{
-  const item=snapshot.find(row=>row.template_item_id?.toLowerCase()===answer.kit_item_id.toLowerCase());
+  const item=snapshot.find(row=>(row.production_order_checklist_item_id??row.template_item_id)?.toLowerCase()===answer.kit_item_id.toLowerCase());
   if(!item)throw new Error("Item do snapshot indisponível.");
   return {...answer,kit_item_id:item.id};
  });

@@ -39,6 +39,7 @@ export async function submitChecklist(_previous:TransactionState,form:FormData):
   }
   if(typeof data?.submission_id!=="string")return fail("Resultado não confirmado. Repita a mesma tentativa.",true);
   revalidatePath("/painel","layout");
-  return {success:true,uncertain:false,id:data.submission_id,warnings:operationWarnings(data),message:(data.operation_id?"Romaneio emitido. Materiais a entregar à facção.":"Conferência salva sem nova baixa de estoque.")+(data.kit_status==="completo"?" Kit Completo.":" Kit Incompleto: confira materiais faltantes ou alerta manual.")};
+  const complement=data.dispatch_type==="complemento",statusMessage=data.kit_status==="completo"?" Kit Completo.":" Kit Incompleto: confira materiais faltantes ou alerta manual.";
+  return {success:true,uncertain:false,id:data.submission_id,warnings:operationWarnings(data),message:complement?"Complemento enviado à rota e vinculado ao romaneio original.":(data.operation_id?"Romaneio emitido. Materiais a entregar à facção.":"Conferência salva sem envio à rota.")+statusMessage};
  }catch{return fail("Resultado não confirmado. Repita a mesma tentativa ou confira o histórico antes de iniciar outra saída.",true);}
 }

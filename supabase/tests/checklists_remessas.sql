@@ -17,13 +17,15 @@ do $test$
 declare
  cid uuid:=current_setting('test.company')::uuid; b uuid:=current_setting('test.bag')::uuid;
  m uuid:=current_setting('test.material')::uuid; w uuid:=current_setting('test.workshop')::uuid;
- t1 uuid; t2 uuid; oid uuid; kid uuid; i1 uuid; i2 uuid; op uuid;
+ t1 uuid; t2 uuid; c1 uuid; c2 uuid; oid uuid; kid uuid; i1 uuid; i2 uuid; op uuid;
  k uuid:=gen_random_uuid(); dk uuid:=gen_random_uuid(); items jsonb; delivery jsonb; r jsonb; n bigint;
 begin
  insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Item A','checkbox') returning id into t1;
  insert into public.bag_checklist_items(company_id,bag_id,material_id,label,position,input_type) values(cid,b,m,'Item B',1,'text') returning id into t2;
  oid:=(public.create_production_order(gen_random_uuid(),'__kit__',b,10)->>'order_id')::uuid;
- items:=jsonb_build_array(jsonb_build_object('template_item_id',t1,'expected_quantity','100'),jsonb_build_object('template_item_id',t2,'expected_quantity','25'));
+ select id into c1 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t1;
+ select id into c2 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t2;
+ items:=jsonb_build_array(jsonb_build_object('template_item_id',c1,'expected_quantity','100'),jsonb_build_object('template_item_id',c2,'expected_quantity','25'));
  r:=public.create_shipment_kit(k,oid,w,10,items,p_due_on=>(now() at time zone 'America/Sao_Paulo')::date+7); kid:=(r->>'kit_id')::uuid;
  perform set_config('test.kit',kid::text,true);
  if r<>public.create_shipment_kit(k,oid,w,10,items,p_due_on=>(now() at time zone 'America/Sao_Paulo')::date+7) then raise exception 'Replay do kit divergente';end if;
@@ -39,17 +41,17 @@ begin
  begin
   perform public.create_shipment_kit(gen_random_uuid(),oid,current_setting('test.other_workshop')::uuid,10,items,p_due_on=>(now() at time zone 'America/Sao_Paulo')::date+7);raise exception 'Facção de outra empresa aceita';
  exception when foreign_key_violation then null;end;
- select id into i1 from public.shipment_kit_items where kit_id=kid and template_item_id=t1;
- select id into i2 from public.shipment_kit_items where kit_id=kid and template_item_id=t2;
+ select id into i1 from public.shipment_kit_items where kit_id=kid and production_order_checklist_item_id=c1;
+ select id into i2 from public.shipment_kit_items where kit_id=kid and production_order_checklist_item_id=c2;
  if (select input_type from public.shipment_kit_items where id=i1) is distinct from 'checkbox' or (select input_type from public.shipment_kit_items where id=i2) is distinct from 'text' then raise exception 'Tipo não capturado na remessa';end if;
  begin
-  update public.bag_checklist_items set input_type='number' where id=t1;raise exception 'Tipo inválido aceito';
+  update public.production_order_checklist_items set input_type='number' where id=c1;raise exception 'Tipo inválido aceito';
  exception when check_violation then null;end;
- update public.bag_checklist_items set input_type=null where id=t1;
+ update public.production_order_checklist_items set input_type=null where id=c1;
  begin
   perform public.create_shipment_kit(gen_random_uuid(),oid,w,10,items,p_due_on=>(now() at time zone 'America/Sao_Paulo')::date+7);raise exception 'Nova remessa com tipo não configurado';
  exception when invalid_parameter_value then null;end;
- update public.bag_checklist_items set input_type='text' where id=t1;
+ update public.production_order_checklist_items set input_type='text' where id=c1;
  if (select input_type from public.shipment_kit_items where id=i1) is distinct from 'checkbox' then raise exception 'Mudança do modelo alterou tipo histórico';end if;
  perform set_config('test.item',i1::text,true);
  delivery:=jsonb_build_array(jsonb_build_object('kit_item_id',i1,'mode','partial','quantity','50'));
@@ -85,10 +87,10 @@ begin
  perform public.register_inventory_operation(gen_random_uuid(),'reversal',p_reversal_of=>op);
  if (select remaining_quantity from public.shipment_kit_item_progress where kit_item_id=i1)<>50 then raise exception 'Estorno não reabriu pendência';end if;
  if (select status from public.shipment_kit_status where kit_id=kid)<>'incompleto' then raise exception 'Estorno não reabriu kit';end if;
- update public.bag_checklist_items set label='Alterado',active=false where id=t1;
+ update public.production_order_checklist_items set label='Alterado',active=false where id=c1;
  delete from public.bag_checklist_items where id=t2;
  if (select label from public.shipment_kit_items where id=i1)<>'Item A' then raise exception 'Snapshot alterado';end if;
- if (select template_item_id from public.shipment_kit_items where id=i2) is not null then raise exception 'Exclusão de template não preservou snapshot';end if;
+ if (select template_item_id from public.shipment_kit_items where id=i2) is not null or (select production_order_checklist_item_id from public.shipment_kit_items where id=i2) is null then raise exception 'Exclusão de template não preservou snapshot';end if;
  begin
   delete from public.shipment_kits where id=kid;raise exception 'Histórico apagável';
  exception when insufficient_privilege then null;end;

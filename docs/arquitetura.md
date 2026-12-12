@@ -49,6 +49,10 @@ Server Components consultam views/tabelas sob sessão/RLS; numeric é selecionad
 
 Nova rota /painel/cadastros/bolsas/[id]/composicao e Server Action usam a tabela bag_materials existente sob RLS. Chave completa em edição/exclusão, quantidade decimal em texto e perfil validado no servidor. Sem alteração estrutural, consumo automático ou snapshot por pedido. [Validação](composicao-bolsas.md).
 
+## Checklists por componente do pedido
+
+O catálogo global `bag_checklist_items` serve como padrão. `production_order_checklist_items` mantém uma cópia independente para cada `production_orders` (componente), criada para registros existentes na migration e por trigger nos novos. Edições autorizadas são limitadas à própria empresa e ao Gerente Logístico com permissão de cadastros. A Expedição consulta essa cópia, valida itens ativos configurados e grava em `shipment_kit_items` tanto o snapshot legível quanto a referência do item copiado. Assim, editar o checklist de um pedido não afeta outro pedido nem uma remessa já criada. Migration `20261211152615_production_order_checklists.sql` preparada localmente; aplicação remota e publicação aguardam aprovação explícita conforme AGENTS.md. Teste transacional de isolamento em `supabase/tests/production_order_checklists.sql`.
+
 ## Exportações integradas
 
 Downloads Node via Route Handlers com Auth/vínculo validados, sem cache compartilhado e sem service_role. RPC SECURITY INVOKER reúne um snapshot sob RLS; quantidade textual e CSV protegido contra fórmulas. PDFKit com fontes locais licenciadas e tracing explícito. Limites técnicos evitam truncamento silencioso. [Contrato e QA](exportacoes.md).

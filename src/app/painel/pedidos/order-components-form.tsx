@@ -1,11 +1,13 @@
 "use client";
-import {useActionState,useId,useRef,useState} from "react";
+import {useActionState,useEffect,useId,useRef,useState} from "react";
+import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {PendingButton} from "@/components/ui/pending-button";
 import {useActionToast} from "@/components/ui/toast";
 import type {Option,TransactionState} from "@/lib/operations/types";
 import {saveOrderComponents} from "./component-actions";
 export function OrderComponentsForm({requestKey,models,groupId}:{requestKey:string;models:Option[];groupId?:string}){
+ const router=useRouter();
  const prefix=useId(),next=useRef(1),snapshot=useRef<FormData|null>(null);
  const [rows,setRows]=useState([0]);
  const initial:TransactionState={success:false,uncertain:false,message:"",warnings:[]};
@@ -14,12 +16,13 @@ export function OrderComponentsForm({requestKey,models,groupId}:{requestKey:stri
   return saveOrderComponents(previous,payload);
  },initial);
  useActionToast(state);
+ useEffect(()=>{if(state.success&&state.id)router.push(`/painel/modelos/${state.id}`);},[router,state.id,state.success]);
  if(state.success)return <div className="space-y-3"><p role="status" className="rounded-xl bg-emerald-50 p-4 text-emerald-900">{state.message}</p><Link href={`/painel/pedidos/${state.id}`} className="btn-secondary">Acompanhar pedido</Link></div>;
  return <form action={action} className="space-y-5">
   <input type="hidden" name="request_key" value={requestKey}/>{groupId&&<input type="hidden" name="group_id" value={groupId}/>}
   <fieldset disabled={pending||state.uncertain} className="min-w-0 space-y-5">
    {!groupId&&<div><label htmlFor={`${prefix}-name`} className="mb-2 block text-sm font-medium">Nome do pedido / prefeitura</label><input id={`${prefix}-name`} name="name" required maxLength={120} className="field-input" placeholder="Ex.: Itaitinga"/></div>}
-   <div><h3 className="font-semibold">{groupId?"Novos componentes":"Componentes do pedido"}</h3><p className="mt-1 text-sm leading-6 text-slate-500">Cada componente tem quantidade, modelo e acompanhamento próprios. Pedido e estoque não dependem do checklist. Configure o checklist de cada modelo antes de preparar expedições. <Link href="/painel/modelos" className="font-medium text-primary underline">Cadastrar modelos e checklists</Link></p></div>
+   <div><h3 className="font-semibold">{groupId?"Novos componentes":"Componentes do pedido"}</h3><p className="mt-1 text-sm leading-6 text-slate-500">Cada componente tem quantidade, modelo e acompanhamento próprios. Ao salvar, você seguirá para configurar um checklist exclusivo deste pedido. <Link href="/painel/cadastros/bolsas" className="font-medium text-primary underline">Consultar modelos padrão</Link></p></div>
    <div className="divide-y rounded-xl border border-slate-200 bg-white">{rows.map((row,index)=><div key={row} className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8rem]">
     <div><label htmlFor={`${prefix}-label-${row}`} className="mb-1 block text-xs font-medium">Componente {index+1}</label><input id={`${prefix}-label-${row}`} name="component_name" required maxLength={120} className="field-input" placeholder="Ex.: Bolsa infantil ou estojo"/></div>
     <div><label htmlFor={`${prefix}-model-${row}`} className="mb-1 block text-xs font-medium">Modelo / ficha técnica</label><select id={`${prefix}-model-${row}`} name="component_bag_id" required defaultValue="" className="field-input"><option value="" disabled>Selecione</option>{models.map(model=><option key={model.id} value={model.id}>{model.name}</option>)}</select></div>

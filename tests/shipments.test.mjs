@@ -21,17 +21,17 @@ test("remessa rejeita itens repetidos mesmo com UUID em outra capitalização",(
  const data=form();data.append("template_item_id",id.toUpperCase());data.append("expected_quantity","5");assert.throws(()=>parseShipment(data));
 });
 test("expedição lista somente componentes com checklist ativo e tipos configurados",()=>{
- const orders=[{id:"1",name:"Fundamental",bag_id:"a"},{id:"2",name:"Estojo",bag_id:"b"},{id:"3",name:"Infantil",bag_id:"c"},{id:"4",name:"Legado",bag_id:"d"}];
+ const orders=[{id:"1",name:"Fundamental A",bag_id:"a"},{id:"2",name:"Fundamental B",bag_id:"a"},{id:"3",name:"Estojo",bag_id:"b"},{id:"4",name:"Infantil",bag_id:"c"},{id:"5",name:"Legado",bag_id:"d"}];
  const templates=[
-  {bag_id:"a",active:true,input_type:"checkbox"},{bag_id:"a",active:true,input_type:"text"},
-  {bag_id:"b",active:false,input_type:"checkbox"},
-  {bag_id:"c",active:true,input_type:"checkbox"},{bag_id:"c",active:true,input_type:null},
-  {bag_id:"d",active:true,input_type:null},
+  {production_order_id:"1",active:true,input_type:"checkbox"},{production_order_id:"1",active:true,input_type:"text"},
+  {production_order_id:"2",active:false,input_type:"checkbox"},
+  {production_order_id:"3",active:true,input_type:"checkbox"},{production_order_id:"3",active:true,input_type:null},
+  {production_order_id:"4",active:true,input_type:null},
  ];
  assert.deepEqual(ordersWithConfiguredChecklists(orders,templates),[orders[0]]);
 });
 test("checklist inativo não substitui checklist ativo válido e mantém componente correspondente",()=>{
- const orders=[{id:"1",name:"Ativo",bag_id:"a"},{id:"2",name:"Sem checklist",bag_id:"b"}];
- const templates=[{bag_id:"a",active:false,input_type:null},{bag_id:"a",active:true,input_type:"checkbox"}];
+ const orders=[{id:"1",name:"Ativo",bag_id:"a"},{id:"2",name:"Sem checklist",bag_id:"a"}];
+ const templates=[{production_order_id:"1",active:false,input_type:null},{production_order_id:"1",active:true,input_type:"checkbox"}];
  assert.deepEqual(ordersWithConfiguredChecklists(orders,templates),[orders[0]]);
 });

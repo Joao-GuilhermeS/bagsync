@@ -13,7 +13,7 @@ export async function expeditionOptions(client:SupabaseClient,company:string):Pr
   companyRows<ExpeditionOptions["orders"][number]>(client,company,"production_orders","id,name,bag_id"),
   companyRows<{id:string;name:string}>(client,company,"bags","id,name"),
   companyRows<{id:string;name:string}>(client,company,"workshops","id,name"),
-  companyRows<ExpeditionTemplate&{active:boolean}>(client,company,"bag_checklist_items","id,bag_id,material_id,label,input_type,position,active,default_quantity::text"),
+  companyRows<ExpeditionTemplate&{active:boolean}>(client,company,"production_order_checklist_items","id,production_order_id,source_template_item_id,material_id,label,input_type,position,active,default_quantity::text"),
   companyRows<{id:string;unit_id:string}>(client,company,"materials","id,unit_id"),
   companyRows<{id:string;symbol:string}>(client,company,"measurement_units","id,symbol"),
  ]);

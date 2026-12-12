@@ -59,6 +59,8 @@ begin
   template uuid; kit1 uuid; kit2 uuid; item uuid; preset jsonb;
  begin
   insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,current_setting('test.material2')::uuid,'Auxiliar','checkbox') returning id into template;
+  insert into public.production_order_checklist_items(company_id,production_order_id,source_template_item_id,material_id,label,input_type)
+  values(cid,oid,template,current_setting('test.material2')::uuid,'Auxiliar','checkbox') returning id into template;
   preset:=jsonb_build_array(jsonb_build_object('template_item_id',template,'expected_quantity','1'));
   kit1:=(public.create_shipment_kit(gen_random_uuid(),oid,w,10,preset,p_due_on=>current_date+7)->>'kit_id')::uuid;
   kit2:=(public.create_shipment_kit(gen_random_uuid(),oid,current_setting('test.workshop2')::uuid,10,preset,p_due_on=>current_date+7)->>'kit_id')::uuid;
