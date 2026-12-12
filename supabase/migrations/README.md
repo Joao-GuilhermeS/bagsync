@@ -28,4 +28,6 @@
 
 20261210172037_exclude_shipment_from_planning.sql: aplicada no BagSync em 10/12/2026. Registra checklist e quantidades expedidas sem validar nem movimentar o estoque de insumos; os totais de pedidos e a conclusão por recolhimento continuam operacionais. Também adiciona retirada auditável da remessa ao planejamento central. Verificação no projeto: migração registrada, coluna excluded_at presente e função submit_shipment_checklist sem chamada a record_kit_delivery.
 
-20261212023445_shipment_incomplete_complements.sql: criada localmente, ainda não aplicada. Mantém a pendência ativa após a primeira entrega, registra o vínculo e as etapas do complemento, bloqueia emissões simultâneas e libera confirmação de rota para respostas com quantidade positiva sem movimento de estoque. Ver `docs/expedicao-compacta.md` e `supabase/tests/shipment_incomplete_complements.sql`.
+20261212120048_production_order_checklists.sql: aplicada no BagSync em 12/12/2026. Checklists editáveis por componente do pedido, com cópia inicial do padrão global e snapshot próprio nas remessas. Suíte `production_order_checklists.sql`.
+
+20261212120111_shipment_incomplete_complements.sql: aplicada no BagSync em 12/12/2026. Mantém a pendência ativa após a primeira entrega, registra o vínculo e as etapas do complemento, bloqueia emissões simultâneas e libera confirmação de rota para respostas com quantidade positiva sem movimento de estoque. Ver `docs/expedicao-compacta.md` e `supabase/tests/shipment_incomplete_complements.sql`.

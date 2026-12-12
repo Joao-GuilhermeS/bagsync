@@ -51,7 +51,7 @@ Nova rota /painel/cadastros/bolsas/[id]/composicao e Server Action usam a tabela
 
 ## Checklists por componente do pedido
 
-O catálogo global `bag_checklist_items` serve como padrão. `production_order_checklist_items` mantém uma cópia independente para cada `production_orders` (componente), criada para registros existentes na migration e por trigger nos novos. Edições autorizadas são limitadas à própria empresa e ao Gerente Logístico com permissão de cadastros. A Expedição consulta essa cópia, valida itens ativos configurados e grava em `shipment_kit_items` tanto o snapshot legível quanto a referência do item copiado. Assim, editar o checklist de um pedido não afeta outro pedido nem uma remessa já criada. Migration `20261211152615_production_order_checklists.sql` preparada localmente; aplicação remota e publicação aguardam aprovação explícita conforme AGENTS.md. Teste transacional de isolamento em `supabase/tests/production_order_checklists.sql`.
+O catálogo global `bag_checklist_items` serve como padrão. `production_order_checklist_items` mantém uma cópia independente para cada `production_orders` (componente), criada para registros existentes na migration e por trigger nos novos. Edições autorizadas são limitadas à própria empresa e ao Gerente Logístico com permissão de cadastros. A Expedição consulta essa cópia, valida itens ativos configurados e grava em `shipment_kit_items` tanto o snapshot legível quanto a referência do item copiado. Assim, editar o checklist de um pedido não afeta outro pedido nem uma remessa já criada. Migration `20261212120048_production_order_checklists.sql` aplicada no BagSync em 12/12/2026. Teste transacional de isolamento em `supabase/tests/production_order_checklists.sql`.
 
 ## Exportações integradas
 
