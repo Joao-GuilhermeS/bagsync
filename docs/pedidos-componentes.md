@@ -17,6 +17,9 @@ Esta regra substitui a limitação comercial de um único modelo por pedido. O n
 6. A aba Modelos mostra cada pedido e seus componentes, com o estado de configuração dos checklists. Ao criar um componente, o checklist global do modelo é copiado para uma lista editável exclusiva daquele componente. A cópia pode ser ajustada sem alterar o modelo padrão nem outros pedidos. Componentes antigos recebem uma cópia inicial na migração; componentes sem itens podem copiar o padrão ou montar uma lista própria. A Expedição mostra somente componentes com pelo menos um item ativo e todos os itens ativos com tipo de resposta configurado. Cada remessa grava um snapshot da lista e mantém os itens mesmo após edições posteriores.
 7. Pedidos antigos continuam consultáveis. Acrescentar componentes a um pedido antigo cria seu agrupamento e mantém o componente original, IDs, previsão e todo o histórico. Não há migração destrutiva nem agrupamento inferido de pedidos diferentes.
 
+8. Em Acompanhar pedido e em Modelos há acesso explícito a Gerenciar modelos e checklists. O gerente pode acrescentar modelos ao pedido, editar o checklist individual de cada componente e retirar da composição um componente ainda sem remessas, operações ou observações. A retirada é lógica e auditada; não apaga a linha. Se já houver histórico, a operação é recusada. O nome pode ser usado de novo para um componente novo depois da retirada.
+9. Modelos retirados deixam de aparecer em novas expedições, distribuição/produção ativa e recolhimentos. Tentativas por ID antigo também são bloqueadas no banco. As remessas existentes permanecem com seus snapshots originais. Alterações de checklist valem para novas remessas e não reescrevem romaneios já emitidos.
+
 Não há encerramento automático: uma linha permanece pendente enquanto o número real de bolsas recolhidas não atender o previsto. A tela informa quantas bolsas faltam; o usuário registra o retorno explícito no histórico do componente. O saldo físico de insumos não bloqueia a conferência nem a distribuição nesta etapa. Total de peças soma produtos contáveis; não é conversão de unidades de insumos.
 
 ## Banco e segurança
@@ -29,10 +32,11 @@ Não há encerramento automático: uma linha permanece pendente enquanto o núme
 - Leitura da própria empresa pelos perfis existentes. Escrita direta negada. RPCs SECURITY DEFINER com search_path vazio, grants somente authenticated e verificações internas.
 - A API antiga create_production_order permanece compatível; não reconstruímos o razão de estoque nem mudamos migrations aplicadas.
 - `production_order_checklist_items` relaciona cada componente aos seus itens editáveis; `source_template_item_id` registra apenas de qual item padrão a cópia partiu. `create_shipment_kit` lê exclusivamente essa lista por componente e grava seu ID na remessa; respostas e baixas continuam seguindo as RPCs existentes.
+- `production_orders.archived_at`, `archived_by` e `archive_request_key` guardam retirada lógica de componentes sem histórico. `archive_production_component` exige Gerente Logístico com permissão `pedidos`, serializa pela empresa, valida que não haja remessas/operações/notas e é idempotente. Triggers bloqueiam novas remessas, operações e notas para componentes retirados. A view de acompanhamento de pedidos e os seletores operacionais incluem apenas componentes ativos.
 
 ## Implantação e validação
 
-Migration nova `20261123125728_production_order_components.sql`, gerada pela CLI e aplicada no BagSync em 23/11/2026 para atender ao cadastro real de Itaitinga solicitado pelo responsável. Registro de versão persistido no histórico Supabase. A interface foi publicada no projeto Vercel `bagsync-rl` em 11/12/2026; a atualização de banco continua detectada pela tela, em vez de apresentar pedidos vazios silenciosamente.
+Migration original `20261123125728_production_order_components.sql`, gerada pela CLI e aplicada no BagSync em 23/11/2026 para atender ao cadastro real de Itaitinga solicitado pelo responsável. A extensão de gerenciamento está na migration `20261213174215_manage_production_order_components.sql`, criada pela CLI e ainda local; não aplicar remotamente nem publicar sem autorização específica. A interface foi publicada no projeto Vercel `bagsync-rl` em 11/12/2026; a atualização do banco continua detectada pela tela, em vez de apresentar pedidos vazios silenciosamente.
 
 Validação local concluída:
 

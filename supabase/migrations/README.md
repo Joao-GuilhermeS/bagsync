@@ -32,3 +32,5 @@
 
 20261212120111_shipment_incomplete_complements.sql: aplicada no BagSync em 12/12/2026. Mantém a pendência ativa após a primeira entrega, registra o vínculo e as etapas do complemento, bloqueia emissões simultâneas e libera confirmação de rota para respostas com quantidade positiva sem movimento de estoque. Ver `docs/expedicao-compacta.md` e `supabase/tests/shipment_incomplete_complements.sql`.
 20261212205601_expedition_dispatch_without_stock_dependency.sql: aplicada no BagSync em 13/12/2026 pelo SQL Editor do projeto; versão confirmada em `supabase_migrations.schema_migrations`. Faz a produção distribuída depender de quantidade positiva no checklist, não da existência de saldo/operação de estoque.
+
+20261213174215_manage_production_order_components.sql: aplicada no projeto BagSync (ppgeveafuhgoymtvvrya) em 13/12/2026 pelo SQL Editor e registrada em supabase_migrations.schema_migrations. Adiciona retirada lógica e auditada de componentes sem histórico, bloqueia novas remessas/operações/notas por IDs retirados e filtra os componentes ativos das views e seletores. Testes em `supabase/tests/production_order_component_archival.sql`.

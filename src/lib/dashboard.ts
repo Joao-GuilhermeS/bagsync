@@ -3,10 +3,11 @@ import {modelMetrics,summarizeModels,type ModelMetrics} from "./production/dashb
 import type {ActiveWorkshop} from "./production/dashboard-scope";
 export type DashboardData={models:ModelMetrics[];received:string;workshops:ActiveWorkshop[];alerts:{bag_id:string;kind:"a_vencer"|"atrasado"|"sem_prazo"|"incompleto"}[];recent:{id:string;date:string;model:string;workshop:string;order:string;quantity:string;reversed:boolean}[]};
 export async function dashboardData(client:SupabaseClient,company:string):Promise<DashboardData>{
- const allRows=async<T>(table:string,fields:string,sort:string[]):Promise<T[]>=>{
+  const allRows=async<T>(table:string,fields:string,sort:string[],activeComponentsOnly=false):Promise<T[]>=>{
   const rows:T[]=[];
   for(let offset=0;;offset+=500){
    let query=client.from(table).select(fields).eq("company_id",company);
+   if(activeComponentsOnly)query=query.is("archived_at",null);
    for(const column of sort)query=query.order(column);
    const result=await query.range(offset,offset+499);
    if(result.error)throw new Error("Não foi possível carregar os quantitativos de bolsas.");
@@ -16,7 +17,7 @@ export async function dashboardData(client:SupabaseClient,company:string):Promis
  };
  const [models,orders,production,recent,deadlines,kits,statuses]=await Promise.all([
   allRows<{id:string;name:string}>("bags","id,name",["id"]),
-  allRows<{bag_id:string;expected_quantity:string}>("production_orders","bag_id,expected_quantity::text",["id"]),
+  allRows<{bag_id:string;expected_quantity:string}>("production_orders","bag_id,expected_quantity::text",["id"],true),
   allRows<ActiveWorkshop&{received_quantity:string}>("production_tracking","bag_id,workshop_id,remaining_quantity,received_quantity",["order_id","workshop_id"]),
   client.from("inventory_operations").select("id,created_at,workshop_id,order_id").eq("company_id",company).eq("kind","bag_receipt").order("created_at",{ascending:false}).order("id").limit(5),
   allRows<{bag_id:string;deadline_status:string}>("production_deadlines","bag_id,deadline_status",["kit_id"]),

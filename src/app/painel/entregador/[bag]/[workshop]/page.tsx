@@ -21,7 +21,7 @@ async function DriverOperations({params,searchParams}:Props) {
  const [model,faction,orders,options]=await Promise.all([
   client.from("bags").select("name").eq("company_id",access.companyId).eq("id",bag).maybeSingle(),
   client.from("workshops").select("name,phone,street,address_number,address_complement,neighborhood,city,state,postal_code").eq("company_id",access.companyId).eq("id",workshop).maybeSingle(),
-  (async()=>{const rows:{id:string;name:string}[]=[];for(let offset=0;;offset+=500){const r=await client.from("production_orders").select("id,name").eq("company_id",access.companyId).eq("bag_id",bag).order("id").range(offset,offset+499);if(r.error)throw new Error("Não foi possível carregar os pedidos.");rows.push(...r.data);if(r.data.length<500)return rows;}})(),
+  (async()=>{const rows:{id:string;name:string}[]=[];for(let offset=0;;offset+=500){const r=await client.from("production_orders").select("id,name").eq("company_id",access.companyId).eq("bag_id",bag).is("archived_at",null).order("id").range(offset,offset+499);if(r.error)throw new Error("Não foi possível carregar os pedidos.");rows.push(...r.data);if(r.data.length<500)return rows;}})(),
   operationOptions(client,access.companyId)
  ]);
  if(model.error||faction.error)throw new Error("Não foi possível carregar modelo e facção.");if(!model.data||!faction.data)notFound();

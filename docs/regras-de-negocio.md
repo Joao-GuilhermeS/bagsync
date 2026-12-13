@@ -68,6 +68,8 @@ A conta principal rlbolsas@gmail.com define limites de uso e concessão por perf
 
 Pedido principal pode reunir vários componentes de produtos, com quantidades, remessas, recolhimentos, saldos e checklists por modelo separados. Criar pedido/componente não depende da configuração do checklist nem movimenta estoque; o checklist do modelo é necessário ao preparar expedições. Permitido acrescentar componentes posteriormente com histórico, sem alterar os anteriores. Excedente de um produto não compensa falta de outro. Substitui a regra comercial anterior de apenas um modelo por pedido. [Contrato e fluxo](pedidos-componentes.md).
 
+O gerente pode retirar da composição somente componentes sem remessa, operação ou observação. A retirada é lógica e não apaga registros; componentes com histórico permanecem na composição para preservar a integridade. Checklist editado vale para novas remessas, sem reescrever romaneios/snapshots já emitidos.
+
 ### Saldo inicial de produção distribuída
 
 Distribuições anteriores ao uso do sistema podem ser registradas explicitamente, com data operacional, autoria, origem e chave idempotente, pelo Gerente Logístico autorizado. Não simulam materiais enviados, checklist ou romaneio. A previsão do pedido permanece intacta. Recolhimentos posteriores vinculam-se à remessa histórica e mantêm parciais, excedentes e estornos. Contrato: [distribuições históricas](distribuicoes-historicas-20261124.md).

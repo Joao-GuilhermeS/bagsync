@@ -4,6 +4,7 @@ import {requireAccess} from "@/lib/auth/context";
 import {hasFeature} from "@/lib/auth/features";
 import {createClient} from "@/lib/supabase/server";
 import {parseComponents} from "@/lib/production/components-validation";
+import {isUuid} from "@/lib/catalogs/validation";
 import type {TransactionState} from "@/lib/operations/types";
 export async function saveOrderComponents(_previous:TransactionState,form:FormData):Promise<TransactionState>{
  const fail=(message:string,uncertain=false):TransactionState=>({success:false,uncertain,message,warnings:[]});
@@ -28,4 +29,23 @@ export async function saveOrderComponents(_previous:TransactionState,form:FormDa
   revalidatePath("/painel","layout");
   return {success:true,uncertain:false,message:input.groupId?"Componentes acrescentados ao pedido.":"Pedido e componentes cadastrados.",id:data.order_id,warnings:[]};
  }catch{return fail("Resultado não confirmado. Repita a mesma tentativa antes de iniciar outra inclusão.",true);}
+}
+
+export async function archiveProductionComponent(form:FormData):Promise<TransactionState>{
+ const fail=(message:string):TransactionState=>({success:false,uncertain:false,message,warnings:[]});
+ const access=await requireAccess();if(!access||access.role!=="gerente_logistico"||!hasFeature(access,"pedidos"))return fail("Seu acesso não permite remover modelos do pedido.");
+ const requestKey=form.get("request_key"),orderId=form.get("order_id");
+ if(!isUuid(requestKey)||!isUuid(orderId))return fail("Componente ou chave de remoção inválidos.");
+ try{
+  const client=await createClient();const {data,error}=await client.rpc("archive_production_component",{p_request_key:requestKey,p_order_id:orderId});
+  if(error){
+   if(error.code==="PGRST202"||error.code==="42883")return fail("A atualização de gerenciamento de modelos ainda precisa ser aplicada ao banco.");
+   if(error.code==="22023")return fail(error.message||"O componente não pode ser removido.");
+   if(["42501","22P02"].includes(error.code))return fail("Seu acesso não permite remover este componente.");
+   return fail("Não foi possível confirmar a remoção. Atualize o pedido antes de tentar novamente.");
+  }
+  if(data?.archived!==true)return fail("A remoção não foi confirmada.");
+  revalidatePath("/painel","layout");
+  return {success:true,uncertain:false,message:"Modelo removido da composição. O registro foi preservado para auditoria.",id:orderId,warnings:[]};
+ }catch{return fail("Não foi possível confirmar a remoção. Atualize o pedido antes de tentar novamente.");}
 }

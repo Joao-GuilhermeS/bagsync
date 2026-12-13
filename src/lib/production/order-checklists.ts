@@ -1,8 +1,8 @@
 import type {SupabaseClient} from "@supabase/supabase-js";
 
-export type ProductionComponent={id:string;group_id:string|null;name:string;component_name:string|null;bag_id:string;model_name:string;expected_quantity:string;received_quantity:string;remaining_quantity:string;distributed_quantity:string;excess_receipt:boolean};
+export type ProductionComponent={id:string;group_id:string|null;name:string;component_name:string|null;bag_id:string;model_name:string;expected_quantity:string;received_quantity:string;remaining_quantity:string;distributed_quantity:string;excess_receipt:boolean;archived_at:string|null};
 export type ProductionOrderChecklistItem={id:string;production_order_id:string;source_template_item_id:string|null;material_id:string;label:string;position:number;active:boolean;input_type:"checkbox"|"text"|null;default_quantity:string|null};
-const componentFields="id,group_id,name,component_name,bag_id,model_name,expected_quantity::text,received_quantity::text,remaining_quantity::text,distributed_quantity::text,excess_receipt";
+const componentFields="id,group_id,name,component_name,bag_id,model_name,expected_quantity::text,received_quantity::text,remaining_quantity::text,distributed_quantity::text,excess_receipt,archived_at";
 
 async function rowsBy<T>(client:SupabaseClient,table:string,fields:string,company:string,column:string,ids:string[]):Promise<T[]>{
  if(!ids.length)return [];

@@ -70,7 +70,7 @@ Migration 20261029194628_shipment_kit_manual_review adiciona shipment_kit_review
 Tabelas administrativas públicas com RLS, sem escrita direta. Leitura/alteração somente por RPC autorizada. Permissões efetivas intersectam perfil aprovado, limite da empresa e seleção individual; conta inativa perde acesso. [RPCs, segurança e situação da aplicação](administracao-acessos.md).
 # Extensão: pedidos com componentes
 
-`production_order_groups` 1:N `production_orders` (componentes), com FK por empresa. `production_component_batches` registra as inclusões idempotentes no grupo. Razão, remessas e recebimentos permanecem vinculados ao componente operacional. [Campos, relações e permissões](pedidos-componentes.md).
+`production_order_groups` 1:N `production_orders` (componentes), com FK por empresa. `production_component_batches` registra as inclusões idempotentes no grupo. `production_orders.archived_at` preserva a retirada de componentes sem histórico; as views ativas e a expedição os omitem, enquanto snapshots antigos permanecem intactos. Razão, remessas e recebimentos permanecem vinculados ao componente operacional. [Campos, relações e permissões](pedidos-componentes.md).
 
 ### Distribuição histórica inicial (24/11/2026)
 

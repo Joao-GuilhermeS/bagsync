@@ -20,7 +20,7 @@ async function Tracking({params,searchParams}:Props){
  if(model.error)throw new Error("Não foi possível carregar o modelo.");if(!model.data)notFound();
  const orders:{id:string;name:string}[]=[];const workshops:{id:string;name:string;phone:string|null}[]=[];
  for(let offset=0;;offset+=500){const [o,w]=await Promise.all([
-  client.from("production_orders").select("id,name").eq("company_id",access.companyId).eq("bag_id",bag).order("id").range(offset,offset+499),
+  client.from("production_orders").select("id,name").eq("company_id",access.companyId).eq("bag_id",bag).is("archived_at",null).order("id").range(offset,offset+499),
   client.from("workshops").select("id,name,phone").eq("company_id",access.companyId).order("id").range(offset,offset+499)
  ]);if(o.error||w.error)throw new Error("Não foi possível carregar os filtros.");orders.push(...o.data);workshops.push(...w.data);if(o.data.length<500&&w.data.length<500)break;}
  let query=client.from("production_tracking").select("bag_id,order_id,workshop_id,order_name,workshop_name,distributed_quantity,received_quantity,remaining_quantity,excess_quantity,has_pending,has_excess,distribution_count,unstarted_kit_count,receipt_count,note_count,last_distribution_at,last_receipt_at",{count:"exact"}).eq("company_id",access.companyId).eq("bag_id",bag);
