@@ -106,7 +106,7 @@ módulos operacionais antes da definição dos requisitos.
 - Responsável solicita questionário agrupado quando surgirem dúvidas de funcionamento ou relacionamentos; não presumir regras ainda indefinidas.
 - Telas de criação/consulta de remessas: docs/telas-remessas.md. Criação é previsão, sem baixa de estoque; preservar chave e payload nos retries incertos. Tipos e respostas do checklist aplicados no BagSync em 26/10/2026.
 - Correção explícita do responsável: município é o nome do modelo de bolsa. Padronizar por modelo; não criar município atendido como entidade/campo separado. Navegação do entregador: todos os modelos → facção cadastrada → entrega/recebimento, mantendo pedido específico. Não alterar nomes existentes automaticamente.
-- Acompanhamento de produção implementado: /painel/producao; contrato em docs/tela-acompanhamento.md. Quantidade distribuída conta na primeira saída válida de material, uma vez por remessa; não duplicar complementos nem junções entre entregas/recolhimentos/notas.
+- Acompanhamento de produção implementado: /painel/producao; contrato em docs/tela-acompanhamento.md. Quantidade distribuída conta na primeira conferência com quantidade positiva, uma vez por remessa, sem exigir movimento de estoque; não duplicar complementos nem junções entre entregas/recolhimentos/notas.
 - Observações de produção pelos três perfis usam permissão específica e RPC add_production_note, com idempotência e histórico imutável. Não liberar ao Gestor escrita de estoque/cadastros/saídas. Migração 20261026194930 aplicada somente no BagSync.
 
 ## Controle de saída implementado
@@ -115,8 +115,8 @@ módulos operacionais antes da definição dos requisitos.
 - Preservar histórico imutável de preenchimentos e estornos. PDF corresponde a um preenchimento, não ao saldo cumulativo; marcar envio estornado e não prometer impressão silenciosa.
 - Migrações 20261026191246 e 20261026191312 aplicadas somente no BagSync. Tipos legados nulos não devem ser inferidos a partir de templates atuais.
 
-## Expedição e entregas — atualização em 27/10/2026
-- Ler docs/expedicao-entregas.md. Esta confirmação substitui o preenchimento da saída pelo motorista: Gerente Logístico emite pela Expedição, com baixa de estoque; motorista confirma recebimento na facção sem nova baixa e continua recolhendo bolsas.
+## Expedição e entregas — regra atualizada em 12/12/2026
+- Ler docs/expedicao-compacta.md. Gerente Logístico registra quantidades no checklist; quantidade positiva libera romaneio para a rota e inicia a distribuição. O fluxo diário não consulta nem movimenta o estoque físico de materiais; motorista confirma recebimento sem baixa.
 - Unidades são predefinidas e somente leitura no aplicativo. Não reintroduzir CRUD/aba de medidas. Preservar IDs legados e não presumir conversões para rolos/caixas/pacotes.
 - Checklist por modelo mantém escolha por item entre caixa OK e texto livre; unidade vem do material, e texto não substitui quantidade numérica.
 - Facções têm documento genérico, telefone e endereço opcionais. Não presumir tipo/unicidade do documento ou tornar campos novos obrigatórios sem confirmação. Município físico do endereço não é o modelo da produção.

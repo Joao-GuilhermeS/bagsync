@@ -31,3 +31,4 @@
 20261212120048_production_order_checklists.sql: aplicada no BagSync em 12/12/2026. Checklists editáveis por componente do pedido, com cópia inicial do padrão global e snapshot próprio nas remessas. Suíte `production_order_checklists.sql`.
 
 20261212120111_shipment_incomplete_complements.sql: aplicada no BagSync em 12/12/2026. Mantém a pendência ativa após a primeira entrega, registra o vínculo e as etapas do complemento, bloqueia emissões simultâneas e libera confirmação de rota para respostas com quantidade positiva sem movimento de estoque. Ver `docs/expedicao-compacta.md` e `supabase/tests/shipment_incomplete_complements.sql`.
+20261212205601_expedition_dispatch_without_stock_dependency.sql: preparada localmente. Faz a produção distribuída depender de quantidade positiva no checklist, não da existência de saldo/operação de estoque. Não aplicada remotamente.

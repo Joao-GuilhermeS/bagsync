@@ -5,7 +5,7 @@
 - Unidades predefinidas, selecionáveis no cadastro de materiais; remover o cadastro editável de medidas.
 - Cada item do checklist do modelo permite escolher conferência por caixa ✓ OK ou texto livre. Escolha persistida por modelo; quantidade numérica e anotações continuam independentes do texto.
 - Separar a Expedição na fábrica da confirmação de entrega na facção.
-- **Confirmação explícita do responsável:** emitir o romaneio na Expedição baixa o estoque e deixa os materiais “A entregar”; confirmar na facção não gera outra baixa.
+- A emissão na Expedição registra checklist e romaneio de rota, sem exigir saldo nem movimentar o estoque físico de materiais. O motorista confirma a entrega; essa confirmação também não movimenta estoque.
 - Facções/costureiros passam a ter documento, telefone e endereço.
 - Preservar cadastros, histórico, vínculo/autenticação e isolamento entre empresas; nenhum dado operacional fictício deve permanecer no banco.
 
@@ -15,8 +15,8 @@
 2. Cadastros → Modelos → Checklist: adicionar materiais e escolher caixa de conferência ou texto livre por item. A unidade acompanha o material; não existe conversão implícita para outra unidade no checklist.
 3. Fábrica → Expedição: preparar remessa para pedido/facção e informar previstos manualmente. Essa preparação não movimenta estoque.
 4. Preencher a saída: marcar OK para todo o saldo restante ou informar parcial; texto livre tem quantidade enviada separada. Não enviado permanece pendente. Anotações gerais são preservadas.
-5. Concluir a Expedição: registrar a saída, baixar os materiais e emitir o romaneio. Abrir o PDF para visualizar/imprimir. A emissão é o registro concluído, não um evento de download ou impressão física; falha de impressão não deve repetir baixa.
-6. Operação → Entregas de materiais: consultar “A entregar” e confirmar o recebimento na facção. Também disponível no fluxo do entregador por modelo → facção → pedido. Somente romaneios com materiais efetivamente expedidos e não estornados ficam disponíveis.
+5. Concluir a Expedição: registrar as quantidades enviadas e emitir o romaneio para a rota. Quantidade zero mantém o checklist no histórico, sem liberar cartão ao motorista. Abrir o PDF para visualizar/imprimir.
+6. Operação → Entregas de materiais: consultar “A entregar” e confirmar o recebimento na facção. Também disponível no fluxo do entregador por modelo → facção → pedido. Somente romaneios com quantidade positiva registrada e não estornados ficam disponíveis.
 7. Recolher bolsas continua sendo um lançamento separado no pedido/facção, com parciais e aviso de excedente.
 
 Um complemento emite outro romaneio com suas próprias quantidades e confirmação. A quantidade de bolsas distribuída continua contando uma vez por remessa na primeira saída válida, conforme regra anterior. A confirmação da entrega não duplica produção ou estoque.
@@ -39,9 +39,9 @@ Esses dados podem identificar pessoas. Permanecem sob a RLS da empresa, sem aces
 
 `shipment_delivery_confirmations`: confirmação imutável, com empresa, FK composta para o preenchimento/romaneio, chave idempotente, autor, data e anotação de até 2.000 caracteres. Unicidade por empresa/romaneio e por empresa/chave. Sem INSERT/UPDATE/DELETE direto pelo cliente.
 
-`confirm_shipment_delivery`: valida sessão, empresa, perfil, romaneio com operação e ausência de estorno. Usa o mesmo lock transacional por empresa das movimentações; replay idêntico retorna o resultado original; chave divergente ou segunda confirmação é rejeitada. Não cria operação nem movimento de estoque.
+`confirm_shipment_delivery`: valida sessão, empresa, perfil, romaneio com quantidade positiva e ausência de estorno. Usa o lock transacional por empresa; replay idêntico retorna o resultado original; chave divergente ou segunda confirmação é rejeitada. Não cria operação nem movimento de estoque.
 
-`shipment_dispatches`: view SECURITY INVOKER com os estados `a_entregar`, `entregue`, `estornado`. Estorno posterior mantém a confirmação histórica e apresenta o romaneio como estornado. Checklist sem envio pode ter PDF, mas não entra na fila de entregas.
+`shipment_dispatches`: view SECURITY INVOKER com os estados `a_entregar`, `entregue`, `estornado`. Uma quantidade positiva libera o cartão sem depender de operação ou saldo de estoque. Estorno legado mantém a confirmação histórica e apresenta o romaneio como estornado. Checklist sem quantidade pode ter PDF, mas não entra na fila de entregas.
 
 | Ação | Gerente Logístico | Motorista | Gestor |
 | --- | --- | --- | --- |

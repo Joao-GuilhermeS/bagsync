@@ -2,7 +2,7 @@
 
 ## Atualização — Expedição e entregas (27/10/2026)
 
-O preenchimento é feito pelo Gerente Logístico na Expedição. Emitir baixa o estoque e libera o romaneio para o motorista apenas confirmar a entrega; não repetir a baixa. Contrato vigente em [Expedição e entregas](expedicao-entregas.md), que substitui descrições históricas divergentes abaixo.
+O preenchimento é feito pelo Gerente Logístico na Expedição. Uma quantidade positiva registrada no checklist libera o romaneio para a rota e inicia a distribuição operacional. O fluxo diário não consulta nem movimenta o estoque físico de materiais. Contrato vigente em [Expedição compacta](expedicao-compacta.md).
 
 ## Entrega — 26/10/2026
 
@@ -20,7 +20,7 @@ Não houve alteração de migrações anteriormente aplicadas, credenciais, usu�
 1. Gerente configura o checklist do modelo e prepara a remessa com a facção cadastrada, quantidade de bolsas, previsões opcionais de material e anotações. Sem previsão, OK registra a conferência com quantidade zero e não gera baixa de estoque.
 2. Em **Entregador → Modelo → Facção**, identifica o pedido (quando houver vários) e escolhe uma remessa preparada para **Preencher saída / complemento**. Quando o gerente prepara uma nova remessa por essa tela, pedido e facção são preservados no formulário.
 3. Caixa de marcação: ✓ confirma o saldo restante; **Informar envio parcial** permite quantidade manual. Texto livre: resposta escrita e seleção separada entre não enviado ou quantidade efetiva.
-4. Registra anotações desta saída e conclui. O sistema mostra resultado, avisos de estoque e botão **Abrir PDF / imprimir**.
+4. Registra anotações desta saída e conclui. O sistema mostra se o romaneio entrou na rota e disponibiliza **Abrir PDF / imprimir**.
 5. O PDF abre no visualizador do navegador. O usuário escolhe Imprimir para selecionar a impressora. Não há impressão silenciosa nem seleção automática de dispositivo.
 
 Alternativamente, abrir a remessa e selecionar **Preencher controle de saída**. O histórico mostra cinco preenchimentos recentes e oferece consulta paginada de todos os registros e seus PDFs.
@@ -31,13 +31,13 @@ Na tela do entregador, recebimento de bolsas prontas continua pelo formulário t
 
 - Respostas pertencem ao snapshot da remessa; mudanças no template não reescrevem o histórico.
 - Quantidades são adicionais desta saída, preservadas como strings decimais no cliente/servidor. Texto livre nunca é interpretado como quantidade.
-- ✓ calcula o saldo no servidor sob bloqueio transacional da empresa. Quantidade manipulada no navegador não altera esse cálculo.
-- Não enviado registra quantidade zero, preserva a resposta escrita e não cria baixa. Um preenchimento só com pendências é salvo e gera PDF, sem operação de estoque.
+- ✓ calcula o restante do checklist no servidor sob bloqueio transacional da empresa. Quantidade manipulada no navegador não altera esse cálculo.
+- Não enviado registra quantidade zero, preserva a resposta escrita e não libera card para a rota. Um preenchimento só com pendências é salvo e gera PDF, sem iniciar a distribuição.
 - Cada preenchimento responde todos os itens uma única vez. Kit alheio, itens repetidos, modos inválidos e quantidades não finitas são rejeitados.
-- Quando há envio, a RPC reaproveita `record_kit_delivery` e `register_inventory_operation`; movimento, vínculo da remessa e respostas são gravados na mesma transação. Materiais comuns a vários itens são agregados antes da baixa.
+- Uma resposta com quantidade positiva grava o checklist e libera o romaneio para a rota na mesma transação. Nenhum movimento de estoque é criado. Checklists sem quantidade ficam no histórico, sem card de entrega e sem iniciar a distribuição.
 - Repetir chave e corpo retorna o resultado original, mesmo após o saldo mudar. Alterar o corpo com a mesma chave é rejeitado. Formulário congela payload/chave em resultado incerto; não sobrevive ao reload nem promete funcionamento offline.
-- Estorno mantém original e respostas, registra movimento oposto e reabre pendências. PDF de envio estornado é identificado como tal.
-- Quantidade efetiva não é truncada ao previsto. Saldo negativo continua permitido com aviso; excedente de materiais permanece consultável no progresso do kit.
+- Correções de envios legados preservam o original e suas respostas. O PDF identifica operações legadas estornadas.
+- Quantidade efetiva não é truncada ao previsto; excedentes permanecem consultáveis no progresso do kit.
 - Quantidade de bolsas da remessa não vira recebimento de bolsas prontas nem é multiplicada pela composição. A criação da previsão não representa material entregue.
 - Remessas legadas sem tipo de resposta não têm seus snapshots preenchidos por suposição. O novo formulário orienta preparar remessa com checklist configurado; a consulta do histórico é preservada.
 

@@ -2,6 +2,7 @@ import PDFDocument from "pdfkit";
 import path from "node:path";
 import {formatQuantity} from "../operations/validation.ts";
 import type {ChecklistReport} from "./report.ts";
+import {checklistPdfNotice} from "../shipments/dispatch-copy.ts";
 
 /** A4 vetorial: usa o registro da emissão e nunca recalcula quantidades históricas. */
 export async function generateChecklistPdf(report:ChecklistReport):Promise<Buffer> {
@@ -78,8 +79,8 @@ export async function generateChecklistPdf(report:ChecklistReport):Promise<Buffe
  fields([{label:"Nº DO ROMANEIO / EMISSÃO",value:report.id},{label:"DATA / HORA · BRASÍLIA",value:emission}]);
  fields([{label:"REMESSA",value:report.kit_id},{label:"OPERADOR RESPONSÁVEL",value:report.operator_name||"Nome não cadastrado"}]);
  if(report.operator_id&&!report.operator_name){text(`Identificação do autor da emissão: ${report.operator_id}`,left,y,7,false,muted);y+=17;}
- if(report.is_reversed)flowBox("ENVIO ESTORNADO","Documento original preservado. Este envio foi estornado e não representa uma saída válida.");
- else if(!report.operation_id)flowBox("SEM NOVO ENVIO","Conferência registrada sem saída de materiais e sem baixa de estoque.");
+ const notice=checklistPdfNotice(report.is_reversed,report.operation_id!==null,report.items.some(item=>/[1-9]/.test(item.quantity)));
+ if(notice)flowBox(notice.title,notice.detail);
  y+=3;section("DESTINATÁRIO / ENTREGA");
  const c=report.contact;
  fields([{label:"FACÇÃO / COSTUREIRO",value:report.workshop},{label:"CONTATO · TELEFONE / WHATSAPP",value:c?.phone?.trim()||"Não informado"}]);

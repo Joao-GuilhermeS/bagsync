@@ -6,6 +6,7 @@ import {createClient} from "@/lib/supabase/server";
 import {parseShipment,parseShipmentChecklist} from "@/lib/checklists/shipment-validation";
 import {operationError} from "@/lib/operations/validation";
 import {operationWarnings} from "@/lib/operations/data";
+import {dispatchResultMessage,type DispatchStatus} from "@/lib/shipments/dispatch-copy";
 import type {TransactionState} from "@/lib/operations/types";
 
 export async function createShipment(_previous:TransactionState,form:FormData):Promise<TransactionState> {
@@ -38,8 +39,12 @@ export async function submitChecklist(_previous:TransactionState,form:FormData):
    return fail(definitive?operationError(error.code):"Resultado não confirmado. Repita a mesma tentativa sem alterar os dados.",!definitive);
   }
   if(typeof data?.submission_id!=="string")return fail("Resultado não confirmado. Repita a mesma tentativa.",true);
+  const dispatch=await client.from("shipment_dispatches").select("delivery_status").eq("company_id",access.companyId).eq("submission_id",data.submission_id).maybeSingle();
   revalidatePath("/painel","layout");
   const complement=data.dispatch_type==="complemento",statusMessage=data.kit_status==="completo"?" Kit Completo.":" Kit Incompleto: confira materiais faltantes ou alerta manual.";
-  return {success:true,uncertain:false,id:data.submission_id,warnings:operationWarnings(data),message:complement?"Complemento enviado à rota e vinculado ao romaneio original.":(data.operation_id?"Romaneio emitido. Materiais a entregar à facção.":"Conferência salva sem envio à rota.")+statusMessage};
+  const dispatchMessage=dispatch.error
+   ?"Conferência salva. Consulte Entregas para confirmar o estado do romaneio."
+   :dispatchResultMessage((dispatch.data?.delivery_status??null) as DispatchStatus|null,complement);
+  return {success:true,uncertain:false,id:data.submission_id,warnings:operationWarnings(data),message:dispatchMessage+statusMessage};
  }catch{return fail("Resultado não confirmado. Repita a mesma tentativa ou confira o histórico antes de iniciar outra saída.",true);}
 }

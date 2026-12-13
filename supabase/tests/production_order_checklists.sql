@@ -30,7 +30,13 @@ begin
  select id into shipment_item from public.shipment_kit_items where kit_id=kit and production_order_checklist_item_id=copy_a;
  if shipment_item is null or (select label from public.shipment_kit_items where id=shipment_item)<>'Item exclusivo A' then raise exception 'Remessa não usou snapshot do checklist do componente';end if;
  submission:=public.submit_shipment_checklist(gen_random_uuid(),kit,jsonb_build_array(jsonb_build_object('kit_item_id',shipment_item,'mode','pending')));
- if submission->>'operation_id' is not null or exists(select 1 from public.shipment_dispatches where kit_id=kit) then raise exception 'Conferência sem baixa liberou card ao motorista';end if;
+ if submission->>'operation_id' is not null or exists(select 1 from public.shipment_dispatches where kit_id=kit) then raise exception 'Conferência sem quantidade liberou card ao motorista';end if;
+ if exists(select 1 from public.production_kit_distribution where kit_id=kit and distributed_at is not null) then raise exception 'Conferência sem quantidade iniciou distribuição';end if;
+ submission:=public.submit_shipment_checklist(gen_random_uuid(),kit,jsonb_build_array(jsonb_build_object('kit_item_id',shipment_item,'mode','partial','quantity','1')));
+ if submission->>'operation_id' is not null then raise exception 'Expedição operacional criou operação de estoque';end if;
+ if not exists(select 1 from public.shipment_dispatches where kit_id=kit and delivery_status='a_entregar') then raise exception 'Quantidade positiva não liberou card ao motorista';end if;
+ if not exists(select 1 from public.production_kit_distribution where kit_id=kit and distributed_at is not null) then raise exception 'Quantidade positiva não iniciou distribuição';end if;
+ if exists(select 1 from public.stock_movements where company_id=cid) then raise exception 'Expedição operacional movimentou estoque';end if;
  update public.production_order_checklist_items set label='Item atualizado A',active=false where id=copy_a;
  if (select label from public.shipment_kit_items where id=shipment_item)<>'Item exclusivo A' then raise exception 'Alteração do checklist mudou remessa já preparada';end if;
  if not exists(select 1 from public.production_order_checklist_items where id=copy_b and active and label='Item padrão') then raise exception 'Checklist do outro pedido foi alterado';end if;

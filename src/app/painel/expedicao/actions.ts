@@ -5,9 +5,10 @@ import {requireAccess} from "@/lib/auth/context";
 import {createClient} from "@/lib/supabase/server";
 import {parseExpedition,mapExpeditionAnswers} from "@/lib/shipments/expedition";
 import {operationWarnings} from "@/lib/operations/data";
+import {dispatchResultMessage,type DispatchStatus} from "@/lib/shipments/dispatch-copy";
 import type {TransactionState} from "@/lib/operations/types";
 
-export type ExpeditionState=TransactionState&{kitId?:string;submissionId?:string};
+export type ExpeditionState=TransactionState&{kitId?:string;submissionId?:string;dispatchCreated?:boolean};
 export async function saveExpedition(_previous:ExpeditionState,form:FormData):Promise<ExpeditionState>{
  const fail=(message:string,uncertain=false,kitId?:string):ExpeditionState=>({success:false,uncertain,message,kitId,warnings:[]});
  const access=await requireAccess();if(!access||!hasFeature(access,"expedicao"))return fail("Somente o Gerente Logístico pode preparar e emitir remessas.");
@@ -29,8 +30,12 @@ export async function saveExpedition(_previous:ExpeditionState,form:FormData):Pr
   for(let offset=0;;offset+=500){const rows=await client.from("shipment_kit_items").select("id,template_item_id,production_order_checklist_item_id").eq("company_id",access.companyId).eq("kit_id",kitId).order("id").range(offset,offset+499);if(rows.error)return fail("A previsão foi salva, mas a emissão não foi confirmada. Repita a mesma tentativa.",true,kitId);snapshot.push(...rows.data);if(rows.data.length<500)break;}
   const answers=mapExpeditionAnswers(input.answers,snapshot);
   const result=await client.rpc("submit_shipment_checklist_review",{p_request_key:input.submissionKey,p_kit_id:kitId,p_answers:answers,p_note:input.note,p_incomplete:form.get("manual_incomplete")==="sim"});
-  if(result.error||typeof result.data?.submission_id!=="string")return fail("A remessa foi preparada, mas a emissão não foi confirmada. Repita a mesma tentativa ou consulte o histórico; o estoque não deve ser lançado manualmente.",true,kitId);
+  if(result.error||typeof result.data?.submission_id!=="string")return fail("A remessa foi preparada, mas a emissão não foi confirmada. Repita a mesma tentativa ou consulte o histórico antes de criar outra remessa.",true,kitId);
+  const dispatch=await client.from("shipment_dispatches").select("delivery_status").eq("company_id",access.companyId).eq("submission_id",result.data.submission_id).maybeSingle();
   revalidatePath("/painel","layout");
-  return {success:true,uncertain:false,kitId,submissionId:result.data.submission_id,message:result.data.operation_id?"Romaneio emitido. Materiais baixados e card disponível para o motorista.":"Conferência salva sem novo envio. Não houve baixa nem card de entrega.",warnings:operationWarnings(result.data)};
+  const message=dispatch.error
+   ?"Conferência salva. Consulte a aba Entregas para confirmar o estado do romaneio."
+   :dispatchResultMessage((dispatch.data?.delivery_status??null) as DispatchStatus|null);
+  return {success:true,uncertain:false,kitId,submissionId:result.data.submission_id,dispatchCreated:dispatch.error?undefined:dispatch.data!==null,message,warnings:operationWarnings(result.data)};
  }catch{return fail("Resultado não confirmado. Os dados devem ser repetidos com as mesmas chaves; consulte a remessa antes de criar outra.",true,kitId);}
 }

@@ -63,4 +63,6 @@ Previsões de material em novas remessas podem ficar vazias ou ser zero enquanto
 ## Estoque isolado e saída do planejamento — 10/12/2026
 As quantidades conferidas contam como distribuição operacional e não criam movimentos de estoque de insumos. O saldo físico de materiais fica fora desta etapa; a conferência emitida inicia o acompanhamento do pedido. Pedidos em aberto informam quantas bolsas ainda faltam para completar o previsto, e o retorno precisa ser registrado com a quantidade efetivamente recolhida.
 
+A mensagem de sucesso e o histórico consultam `shipment_dispatches`, não `operation_id`: quantidade positiva libera romaneio à rota mesmo sem movimento de estoque. Checklist sem quantidades positivas permanece apenas no histórico e não inicia a distribuição do pedido.
+
 Gerente Logístico pode retirar uma remessa do planejamento central. A ação é uma exclusão lógica com autor, data, chave idempotente e observação opcional. Ela remove a remessa dos totais, prazos, motorista e listas operacionais; registros e movimentos do razão permanecem consultáveis. A migration `20261210172037_exclude_shipment_from_planning.sql` implementa a regra e precisa ser aplicada antes da publicação do código.
