@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {connection} from "next/server";
 import {Suspense} from "react";
 import {workspace} from "@/lib/operations/data";
 import {PageHeader} from "@/components/ui/page-header";
@@ -9,9 +10,10 @@ import {pageNumber} from "@/lib/catalogs/validation";
 import {componentsForOrders,checklistItemsForOrders,checklistIsConfigured} from "@/lib/production/order-checklists";
 type Props={searchParams:Promise<{pagina?:string}>};
 async function Orders({searchParams}:Props){
+ await connection();
  const {access,client}=await workspace();const page=pageNumber((await searchParams).pagina);
  const result=await client.from("production_order_overview").select("id,name,created_at,grouped,component_count::text,components,expected_quantity::text",{count:"exact"}).eq("company_id",access.companyId).order("created_at",{ascending:false}).order("id").range((page-1)*25,page*25-1);
- if(result.error)throw new Error("Não foi possível carregar os pedidos para configurar os modelos.");
+ if(result.error){console.error("[painel/modelos] Falha ao consultar production_order_overview",{code:result.error.code,message:result.error.message,details:result.error.details,hint:result.error.hint});throw new Error("Não foi possível carregar os pedidos para configurar os modelos.");}
  const orders=result.data??[];const groupedIds=orders.filter(row=>row.grouped).map(row=>row.id);const legacyIds=orders.filter(row=>!row.grouped).map(row=>row.id);
  const components=await componentsForOrders(client,access.companyId,groupedIds,legacyIds);const items=await checklistItemsForOrders(client,access.companyId,components.map(row=>row.id));
  const editable=access.role==="gerente_logistico";
