@@ -22,6 +22,13 @@ export async function saveCatalog(_previous: CatalogState, form: FormData): Prom
  try {
   const client=await createClient();
   const table=catalogs[catalog].table;
+  if(remove && catalog==="bolsas") {
+   const {data,error}=await client.rpc("delete_bag_model",{p_bag_id:id});
+   if(error) return {message:error.code==="23503" ? error.message : catalogError(error.code),success:false};
+   if(data?.deleted!==true) return {message:"Modelo não encontrado ou sem permissão de acesso.",success:false};
+   revalidatePath("/painel","layout");
+   return {message:"Modelo e sua ficha técnica/checklist foram excluídos.",success:true};
+  }
   const query=remove ? client.from(table).delete().eq("id",id).eq("company_id",access.companyId)
    : id ? client.from(table).update(values).eq("id",id).eq("company_id",access.companyId)
    : client.from(table).insert({...values,company_id:access.companyId});

@@ -37,7 +37,7 @@ Não há encerramento automático: uma linha permanece pendente enquanto o núme
 
 ## Implantação e validação
 
-Migration original `20261123125728_production_order_components.sql`, aplicada no BagSync em 23/11/2026. A extensão de gerenciamento `20261213174215_manage_production_order_components.sql` foi aplicada no BagSync em 13/12/2026. A exclusão definitiva está versionada em `20261214120000_delete_production_orders.sql` e foi aplicada no BagSync em 14/12/2026; a correção `20261214131024_allow_excluded_shipment_deletion_unlink.sql` também está aplicada, permitindo excluir pedidos com remessas arquivadas sem liberar edição normal do histórico. A interface é publicada no projeto Vercel `bagsync-rl` via `main`.
+Migration original `20261123125728_production_order_components.sql`, aplicada no BagSync em 23/11/2026. A extensão de gerenciamento `20261213174215_manage_production_order_components.sql` foi aplicada no BagSync em 13/12/2026. A exclusão definitiva está versionada em `20261214120000_delete_production_orders.sql` e foi aplicada no BagSync em 14/12/2026; a correção `20261214131024_allow_excluded_shipment_deletion_unlink.sql` também está aplicada, permitindo excluir pedidos com remessas arquivadas sem liberar edição normal do histórico. A migração `20261214131457_delete_unreferenced_bag_model.sql` remove modelos e seus templates quando não houver referência operacional. A interface é publicada no projeto Vercel `bagsync-rl` via `main`.
 
 `supabase/tests/delete_production_orders.sql` valida, com rollback, a exclusão de pedido agrupado e legado, recusa de nome incorreto, limpeza de históricos e estoque, preservação de pedidos não relacionados, repetição segura e bloqueio de perfil sem permissão. Não usar pedido real para teste destrutivo.
 
