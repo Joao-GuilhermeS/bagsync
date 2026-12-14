@@ -49,3 +49,22 @@ export async function archiveProductionComponent(form:FormData):Promise<Transact
   return {success:true,uncertain:false,message:"Modelo removido da composição. O registro foi preservado para auditoria.",id:orderId,warnings:[]};
  }catch{return fail("Não foi possível confirmar a remoção. Atualize o pedido antes de tentar novamente.");}
 }
+
+export async function deleteProductionOrder(form:FormData):Promise<TransactionState>{
+ const fail=(message:string):TransactionState=>({success:false,uncertain:false,message,warnings:[]});
+ const access=await requireAccess();if(!access||access.role!=="gerente_logistico"||!hasFeature(access,"pedidos"))return fail("Seu acesso não permite excluir pedidos de produção.");
+ const orderId=form.get("order_id"),confirmation=form.get("confirmation");
+ if(!isUuid(orderId)||typeof confirmation!=="string"||!confirmation.trim())return fail("Informe o pedido e digite o nome completo para confirmar.");
+ try{
+  const client=await createClient();const {data,error}=await client.rpc("delete_production_order",{p_order_id:orderId,p_confirmation:confirmation});
+  if(error){
+   if(error.code==="PGRST202"||error.code==="42883")return fail("A migração de exclusão integral ainda precisa ser aplicada ao banco.");
+   if(error.code==="22023")return fail(error.message||"O nome digitado não corresponde ao pedido.");
+   if(["42501","22P02"].includes(error.code))return fail("Seu acesso não permite excluir este pedido.");
+   return fail("Não foi possível confirmar a exclusão. Atualize a lista antes de tentar novamente.");
+  }
+  if(data?.deleted!==true)return fail("A exclusão não foi confirmada.");
+  revalidatePath("/painel","layout");
+  return {success:true,uncertain:false,message:`Pedido excluído com ${data.components??0} componente(s) e histórico vinculado.`,warnings:[]};
+ }catch{return fail("Não foi possível confirmar a exclusão. Atualize a lista antes de tentar novamente.");}
+}

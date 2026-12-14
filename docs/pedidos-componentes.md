@@ -19,6 +19,7 @@ Esta regra substitui a limitação comercial de um único modelo por pedido. O n
 
 8. Em Acompanhar pedido e em Modelos há acesso explícito a Gerenciar modelos e checklists. O gerente pode acrescentar modelos ao pedido, editar o checklist individual de cada componente e retirar da composição um componente ainda sem remessas, operações ou observações. A retirada é lógica e auditada; não apaga a linha. Se já houver histórico, a operação é recusada. O nome pode ser usado de novo para um componente novo depois da retirada.
 9. Modelos retirados deixam de aparecer em novas expedições, distribuição/produção ativa e recolhimentos. Tentativas por ID antigo também são bloqueadas no banco. As remessas existentes permanecem com seus snapshots originais. Alterações de checklist valem para novas remessas e não reescrevem romaneios já emitidos.
+10. Na tela **Pedidos de produção**, Gerente Logístico com permissão `pedidos` pode excluir definitivamente um pedido principal (inclusive todos os componentes) ou um pedido legado. A confirmação exige digitar o nome completo. A transação remove checklists, lotes de componentes, notas, romaneios, conferências, pendências e complementos, entregas/recolhimentos, operações, estornos e movimentos de estoque vinculados. Ao remover os movimentos, os saldos derivados são recalculados. Não há recuperação depois da confirmação; a lista e o formulário alertam sobre o efeito antes da exclusão. Uma tentativa repetida após resposta perdida é segura e não repete a exclusão.
 
 Não há encerramento automático: uma linha permanece pendente enquanto o número real de bolsas recolhidas não atender o previsto. A tela informa quantas bolsas faltam; o usuário registra o retorno explícito no histórico do componente. O saldo físico de insumos não bloqueia a conferência nem a distribuição nesta etapa. Total de peças soma produtos contáveis; não é conversão de unidades de insumos.
 
@@ -36,7 +37,9 @@ Não há encerramento automático: uma linha permanece pendente enquanto o núme
 
 ## Implantação e validação
 
-Migration original `20261123125728_production_order_components.sql`, gerada pela CLI e aplicada no BagSync em 23/11/2026 para atender ao cadastro real de Itaitinga solicitado pelo responsável. A extensão de gerenciamento está na migration `20261213174215_manage_production_order_components.sql`, criada pela CLI e ainda local; não aplicar remotamente nem publicar sem autorização específica. A interface foi publicada no projeto Vercel `bagsync-rl` em 11/12/2026; a atualização do banco continua detectada pela tela, em vez de apresentar pedidos vazios silenciosamente.
+Migration original `20261123125728_production_order_components.sql`, aplicada no BagSync em 23/11/2026. A extensão de gerenciamento `20261213174215_manage_production_order_components.sql` foi aplicada no BagSync em 13/12/2026. A exclusão definitiva está versionada em `20261214120000_delete_production_orders.sql`; ela requer aplicação no banco de produção antes de a ação ficar disponível. A interface é publicada no projeto Vercel `bagsync-rl` via `main`.
+
+`supabase/tests/delete_production_orders.sql` valida, com rollback, a exclusão de pedido agrupado e legado, recusa de nome incorreto, limpeza de históricos e estoque, preservação de pedidos não relacionados, repetição segura e bloqueio de perfil sem permissão. Não usar pedido real para teste destrutivo.
 
 Validação local concluída:
 
