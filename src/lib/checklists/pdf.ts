@@ -94,7 +94,7 @@ export async function generateChecklistPdf(report:ChecklistReport):Promise<Buffe
  const tableHeader=()=>{
   tableHeaderPage=doc.page;
   doc.rect(left,y,width,30).fill(pale);rule(y);let x=left;
-  ["Item / Material","Un.","Qtd. prevista","Qtd. enviada","Conferência"].forEach((title,index)=>{text(title,x+6,y+9,7.5,true,muted);x+=columns[index];});
+  ["Item / Material","Un.","Qtd. total prevista","Qtd. enviada","Conferência"].forEach((title,index)=>{text(title,x+6,y+9,7.5,true,muted);x+=columns[index];});
   rule(y+30);y+=30;
  };
  const tablePage=()=>{newPage();section("MATERIAIS DESTA EMISSÃO · CONTINUAÇÃO");tableHeader();};
@@ -121,7 +121,7 @@ export async function generateChecklistPdf(report:ChecklistReport):Promise<Buffe
   if(item.response_text){y+=6;flowBox("ANOTAÇÃO DO ITEM",item.response_text);}
  }
  y+=8;
- const legend="Previsto = planejamento da remessa. Enviado = quantidade adicional nesta emissão. OK confirma o envio informado, inclusive parcial; não declara o kit completo. Vazio/Pendente = sem envio. Não somar unidades diferentes.";
+ const legend="Total previsto = quantidade por bolsa/unidade multiplicada pelas bolsas do kit. Enviado = quantidade desta emissão. OK confirma o envio informado, inclusive parcial; não declara o kit completo. Pendente = sem envio. Não somar unidades diferentes.";
  const legendLines=wrap(legend,width,7);ensure(legendLines.length*11+16);lines(legendLines,left,y,7,false,muted,11);y+=legendLines.length*11+14;
  section("ANOTAÇÕES DA PRODUÇÃO / INSTRUÇÕES ESPECIAIS DE COSTURA");
  flowBox("OBSERVAÇÕES / INSTRUÇÕES",[report.note||"Sem anotações registradas.",report.kit_note?`Remessa: ${report.kit_note}`:""].filter(Boolean).join("\n"));

@@ -97,7 +97,7 @@ módulos operacionais antes da definição dos requisitos.
 ## Feedback do cliente em 26/10/2026
 - Ler docs/adaptacao-kits-rotas.md antes de adaptar kits/rotas.
 - Não criar entidade de lotes nem acesso para facções. Gestor pode atribuir rotas como exceção específica, sem CRUD geral.
-- Checklist predefinido por modelo, previstos manuais por remessa e PDF imprimível. Não calcular automaticamente composição vezes quantidade.
+- Regra original de 26/10/2026: checklist por modelo, previstos manuais e PDF. Solicitação explícita de 16/12/2026 atualiza o cálculo para quantidade unitária por bolsa × bolsas do kit em novas remessas, preservando snapshots históricos.
 - Traço na ficha significa material não enviado e pendente, mantendo o kit incompleto (confirmado em 26/10/2026). Não cadastrar dados manuscritos da fotografia como registros reais.
 
 ## Checklist de modelos
@@ -179,3 +179,6 @@ módulos operacionais antes da definição dos requisitos.
 
 ## Expedição sem previsão de estoque — 30/11/2026
 - Seguir atualização em docs/expedicao-compacta.md. Previsão de material pode ficar vazia/zero; OK grava conferência sem baixa se quantidade for zero. Quantidade de bolsas, pedido, facção e prazo seguem obrigatórios. Aplicar migration nova somente após autorização explícita; não editar migrations já aplicadas.
+
+## Escala de checklist por quantidade do kit — 16/12/2026
+- Checklist guarda quantidade unitária por bolsa/unidade. A criação da remessa calcula e persiste o total multiplicado pela quantidade do kit; saldos sem OK acionam o ciclo de incompletos automaticamente. Não alterar snapshots históricos. Migration `20261216120000_checklist_quantities_per_bag.sql` não deve ser aplicada remotamente sem autorização específica.

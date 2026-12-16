@@ -19,8 +19,8 @@ declare
  t1 uuid; t2 uuid; c1 uuid; c2 uuid; oid uuid; kid uuid; i1 uuid; i2 uuid;
  k uuid:=gen_random_uuid(); r jsonb; answers jsonb; op uuid; sid uuid; n bigint;
 begin
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Marcação','checkbox') returning id into t1;
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Texto','text') returning id into t2;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,b,m,'Marcação','checkbox',1) returning id into t1;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,b,m,'Texto','text',0.25) returning id into t2;
  oid:=(public.create_production_order(gen_random_uuid(),'__respostas__',b,100)->>'order_id')::uuid;
  select id into c1 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t1;
  select id into c2 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t2;

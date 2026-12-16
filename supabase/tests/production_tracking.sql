@@ -24,7 +24,7 @@ declare
  tid uuid;oid uuid;oid2 uuid;k1 uuid;k2 uuid;k3 uuid;i1 uuid;i2 uuid;i3 uuid;d1 uuid;d2 uuid;d3 uuid;receipt uuid;
  key_id uuid:=gen_random_uuid();result_data jsonb;again jsonb;history jsonb;row_data record;
 begin
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Material','checkbox') returning id into tid;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,b,m,'Material','checkbox',0.2) returning id into tid;
  oid:=(public.create_production_order(gen_random_uuid(),'__pedido_1__',b,1000)->>'order_id')::uuid;
  oid2:=(public.create_production_order(gen_random_uuid(),'__pedido_2__',b,1000)->>'order_id')::uuid;
  perform set_config('test.order',oid::text,true);

@@ -18,7 +18,7 @@ declare
  today date:=(now() at time zone 'America/Sao_Paulo')::date; oid uuid; t uuid; k1 uuid; k2 uuid; req uuid; ext uuid; op uuid;
  items jsonb; result_data jsonb; item_id uuid; other_id uuid:=gen_random_uuid(); n bigint;
 begin
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,bid,current_setting('test.material')::uuid,'Material','checkbox') returning id into t;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,bid,current_setting('test.material')::uuid,'Material','checkbox',1) returning id into t;
  oid:=(public.create_production_order(gen_random_uuid(),'__deadline__',bid,100)->>'order_id')::uuid;
  items:=jsonb_build_array(jsonb_build_object('template_item_id',t,'expected_quantity','1'));
  begin perform public.create_shipment_kit(gen_random_uuid(),oid,wid,60,items);raise exception 'Prazo ausente aceito';exception when invalid_parameter_value then null;end;

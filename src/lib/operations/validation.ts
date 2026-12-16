@@ -17,6 +17,21 @@ export function positiveQuantity(raw:unknown,integer=false):string {
  const decimal=fraction.replace(/0+$/,"");
  return whole.replace(/^0+(?=\d)/,"")+(decimal?"."+decimal:"");
 }
+/** Multiplica uma quantidade decimal por uma quantidade inteira sem arredondar via Number. */
+export function multiplyQuantityByInteger(raw:unknown,multiplier:unknown):string {
+ if(typeof raw!=="string"||typeof multiplier!=="string"||!/^\d+$/.test(multiplier))throw new Error("Quantidade unitária ou de bolsas inválida.");
+ const value=raw.trim().replace(",",".");
+ if(!/^(?:\d+)(?:\.\d+)?$/.test(value))throw new Error("Quantidade unitária inválida.");
+ const [whole,fraction=""]=value.split(".");
+ const scale=fraction.length;
+ const factor=BigInt(multiplier);
+ const scaled=BigInt(`${whole}${fraction}`||"0")*factor;
+ if(scaled===BigInt(0))return "0";
+ const digits=scaled.toString().padStart(scale+1,"0");
+ const integerPart=scale?digits.slice(0,-scale):digits;
+ const decimalPart=scale?digits.slice(-scale).replace(/0+$/ ,""):"";
+ return integerPart+(decimalPart?`.${decimalPart}`:"");
+}
 export function parseOrder(form:FormData) {
  const name=text(form,"name");if(!name)throw new Error("Informe o nome do pedido.");
  return {p_request_key:uuid(text(form,"request_key")),p_name:name,p_bag_id:uuid(text(form,"bag_id")),p_expected_quantity:positiveQuantity(form.get("expected_quantity"),true)};

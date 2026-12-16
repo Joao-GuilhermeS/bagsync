@@ -27,8 +27,8 @@ begin
  begin update public.workshops set state='INVALIDA' where id=w;raise exception 'UF inválida aceita';exception when check_violation then null;end;
  begin update public.workshops set postal_code='123' where id=w;raise exception 'CEP inválido aceito';exception when check_violation then null;end;
  begin insert into public.workshops(company_id,name) values(current_setting('test.other')::uuid,'__negado__');raise exception 'Cadastro cruzado';exception when insufficient_privilege then null;end;
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Conferência','checkbox') returning id into t1;
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b,m,'Texto livre','text') returning id into t2;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,b,m,'Conferência','checkbox',1) returning id into t1;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,b,m,'Texto livre','text',0.25) returning id into t2;
  oid:=(public.create_production_order(gen_random_uuid(),'__expedicao__',b,100)->>'order_id')::uuid;
  select id into c1 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t1;
  select id into c2 from public.production_order_checklist_items where production_order_id=oid and source_template_item_id=t2;

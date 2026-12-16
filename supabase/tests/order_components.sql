@@ -15,7 +15,7 @@ begin
  insert into public.bags(company_id,name) values(cid,'__estojo__') returning id into b2;
  insert into public.materials(company_id,name,unit_id) values(cid,'__material__',u) returning id into m;
  insert into public.workshops(company_id,name) values(cid,'__faccao__') returning id into w;
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b1,m,'Tecido','checkbox') returning id into tid;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,b1,m,'Tecido','checkbox',0.1) returning id into tid;
  insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,b2,m,'Zíper','text');
  payload:=jsonb_build_array(jsonb_build_object('name','Fundamental','bag_id',b1,'quantity','100'),jsonb_build_object('name','Estojo','bag_id',b2,'quantity','50'));
  g:=(public.create_production_group(k,'__Itaitinga__',payload)->>'order_id')::uuid;

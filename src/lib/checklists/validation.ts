@@ -13,6 +13,6 @@ export function parseChecklist(form:FormData) {
  if(input_type!=="checkbox"&&input_type!=="text")throw new Error("Escolha caixa de marcação ou texto livre.");
  if(!/^\d+$/.test(position)||BigInt(position)>BigInt("2147483647"))throw new Error("Informe uma posição inteira entre 0 e 2147483647.");
  const rawDefault=field(form,"default_quantity");
- const default_quantity=/^(?:0+(?:[.,]0+)?)?$/.test(rawDefault)?"0":positiveQuantity(rawDefault);
+ const default_quantity=/^(?:0+(?:[.,]0+)?)$/.test(rawDefault)?"0":positiveQuantity(rawDefault);
  return {operation,id,bag_id,material_id,input_type,position:Number(position),default_quantity,active:form.get("active")==="sim"};
 }

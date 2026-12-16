@@ -5,7 +5,7 @@ import {parseChecklist} from "../src/lib/checklists/validation.ts";
 const id="12345678-1234-1234-1234-123456789abc";
 function form(changes={}) {
  const data=new FormData();
- for(const [key,value] of Object.entries({operation:"insert",id,bag_id:id,material_id:id,position:"0",active:"sim",input_type:"checkbox",...changes}))data.set(key,value);
+ for(const [key,value] of Object.entries({operation:"insert",id,bag_id:id,material_id:id,position:"0",active:"sim",input_type:"checkbox",default_quantity:"0",...changes}))data.set(key,value);
  return data;
 }
 test("checklist ignora empresa e perfil enviados pelo cliente",()=>{

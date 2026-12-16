@@ -14,7 +14,7 @@ function parseItem(form:FormData){
  if(inputType!=="checkbox"&&inputType!=="text")throw new Error("Escolha o tipo de resposta.");
  if(typeof position!=="string"||!/^\d+$/.test(position)||!Number.isSafeInteger(Number(position))||Number(position)>2147483647)throw new Error("Informe uma posição inteira válida.");
  if(typeof raw!=="string")throw new Error("Quantidade padrão inválida.");
- const defaultQuantity=/^(?:0+(?:[.,]0+)?)?$/.test(raw.trim())?"0":positiveQuantity(raw);
+ const defaultQuantity=/^(?:0+(?:[.,]0+)?)$/.test(raw.trim())?"0":positiveQuantity(raw);
  return {operation,id,orderId,materialId,inputType,position:Number(position),defaultQuantity,active:form.get("active")==="sim"};
 }
 export async function saveProductionOrderChecklistItem(_previous:ChecklistActionState,form:FormData):Promise<ChecklistActionState>{

@@ -13,7 +13,7 @@ set local role authenticated;
 do $$
 declare cid uuid:=current_setting('test.company')::uuid; bid uuid:=current_setting('test.bag')::uuid; wid uuid:=current_setting('test.workshop')::uuid; tid uuid; oid uuid; kid uuid; iid uuid; req uuid:=gen_random_uuid(); answers jsonb; result_data jsonb; n bigint; before_ops bigint;
 begin
- insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type) values(cid,bid,current_setting('test.material')::uuid,'Material','checkbox') returning id into tid;
+ insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,bid,current_setting('test.material')::uuid,'Material','checkbox',0.01) returning id into tid;
  oid:=(public.create_production_order(gen_random_uuid(),'__review__',bid,100)->>'order_id')::uuid;
  kid:=(public.create_shipment_kit(gen_random_uuid(),oid,wid,100,jsonb_build_array(jsonb_build_object('template_item_id',tid,'expected_quantity','1')),null,((now() at time zone 'America/Sao_Paulo')::date+7))->>'kit_id')::uuid;
  perform set_config('test.kit',kid::text,true);

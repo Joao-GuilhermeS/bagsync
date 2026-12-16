@@ -5,7 +5,7 @@ const {PGlite}=await import("../tmp/deadline-db/node_modules/@electric-sql/pglit
 const db=new PGlite();
 try {
  await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;
- create schema auth;create table auth.users(id uuid primary key);
+ create schema auth;create table auth.users(id uuid primary key,email text,raw_app_meta_data jsonb not null default '{}'::jsonb,email_confirmed_at timestamptz);
  create function auth.uid() returns uuid language sql stable as $$ select (nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid $$;
  grant usage on schema auth to anon,authenticated;`);
  for(const name of fs.readdirSync("supabase/migrations").filter(name=>name.endsWith(".sql")).sort()){

@@ -53,9 +53,9 @@ O campo separado “Nome no checklist” foi removido do formulário. Ao incluir
 
 Validação real: `node --test tests/checklists.test.mjs` (4 aprovados), ESLint nos arquivos alterados, `npm run build` e `git diff --check` aprovados. Sem gravação em banco, teste autenticado ou inspeção visual neste incremento; nenhum commit ou push executado.
 
-### Quantidade padrão para expedição — 10/12/2026
+### Quantidade unitária e escala por kit — 16/12/2026
 
-O cadastro de cada item permite definir uma quantidade padrão opcional. Ela aparece preenchida na conferência da nova expedição e pode ser ajustada antes de emitir; quando estiver correta, a pessoa confirma com **OK**. Zero ou campo vazio significa que não há sugestão. A quantidade não é multiplicada pela quantidade de bolsas e não altera a composição nem o estoque. A migração `20261210160321_checklist_default_expedition_quantities.sql` adiciona o campo ao modelo; remessas e snapshots anteriores permanecem intactos.
+O cadastro global e a cópia editável por componente do pedido armazenam a quantidade numérica por bolsa/unidade. Na nova expedição, o total esperado de cada linha é calculado como quantidade unitária × bolsas do kit, e muda em tempo real se a quantidade de bolsas for editada antes da emissão. O botão **OK** exibe e confirma esse total; envio parcial continua disponível. O servidor recalcula o total e grava no snapshot, sem confiar no valor calculado pelo navegador. Quando uma conferência deixa saldo esperado sem envio, a RPC registra automaticamente o kit como incompleto e sua pendência exata fica disponível para preparar complemento. Snapshots já criados e respostas históricas não são reescritos.
 
 ### Checklist integrado ao modelo — 10/12/2026
 

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {parseExpedition,mapExpeditionAnswers,expeditionTransport} from "../src/lib/shipments/expedition.ts";
+import {multiplyQuantityByInteger} from "../src/lib/operations/validation.ts";
 import {workshopContact} from "../src/lib/shipments/contact.ts";
 import {complementRouteLabel} from "../src/lib/shipments/complement-label.ts";
 const id="11111111-1111-4111-8111-111111111111",key="22222222-2222-4222-8222-222222222222",snapshotId="33333333-3333-4333-8333-333333333333";
@@ -30,6 +31,13 @@ test("status logístico considera complementos, entregas parciais e estornos",()
 test("cartão da rota identifica o complemento sem duplicar o prefixo Pedido",()=>{
  assert.equal(complementRouteLabel("Quixelô"),"Complemento do Pedido Quixelô");
  assert.equal(complementRouteLabel("Pedido #42"),"Complemento do Pedido #42");
+});
+test("calcula totais por unidade sem perda de precisão decimal",()=>{
+ assert.equal(multiplyQuantityByInteger("2","100"),"200");
+ assert.equal(multiplyQuantityByInteger("0.25","100"),"25");
+ assert.equal(multiplyQuantityByInteger("1,125","8"),"9");
+ assert.equal(multiplyQuantityByInteger("0","999"),"0");
+ assert.throws(()=>multiplyQuantityByInteger("2","1.5"));
 });
 test("atalhos codificam endereço, preservam telefone internacional e não inventam DDD",()=>{
  const workshop={name:"Facção",phone:"(85) 99999-1234",street:"Rua A & B",address_number:"10",address_complement:"",neighborhood:"Centro",city:"Quixadá",state:"CE",postal_code:"63900-000"};

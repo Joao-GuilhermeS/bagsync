@@ -60,6 +60,9 @@ Verificação final adicional: OK sem saldo fica desabilitado; com saldo positiv
 ## Quantidade de material opcional — 30/11/2026
 Previsões de material em novas remessas podem ficar vazias ou ser zero enquanto o estoque não estiver em uso. OK fica disponível sem previsão e grava a conferência mesmo quando a quantidade é zero. Quantidade de bolsas do kit, pedido, facção e prazo continuam obrigatórios. Migration `20261130120000_optional_shipment_material_quantities.sql` aplicada no BagSync em 10/12/2026.
 
+## Quantidade por bolsa no checklist — 16/12/2026
+O item do checklist guarda quantidade unitária por bolsa/unidade. Na criação da remessa, o navegador recalcula a previsão como quantidade unitária × bolsas do kit; o botão OK exibe o total e confirma esse valor. O servidor recalcula e grava o resultado em `shipment_kit_items.expected_quantity`. Itens sem OK preservam sua quantidade pendente exata e a RPC registra automaticamente o estado de kit incompleto, que alimenta a aba Incompletos e o fluxo de complementos. O PDF do romaneio usa as quantidades do snapshot e da conferência, sem multiplicar novamente nem alterar históricos.
+
 ## Estoque isolado e saída do planejamento — 10/12/2026
 As quantidades conferidas contam como distribuição operacional e não criam movimentos de estoque de insumos. O saldo físico de materiais fica fora desta etapa; a conferência emitida inicia o acompanhamento do pedido. Pedidos em aberto informam quantas bolsas ainda faltam para completar o previsto, e o retorno precisa ser registrado com a quantidade efetivamente recolhida.
 
