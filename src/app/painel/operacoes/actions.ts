@@ -20,7 +20,8 @@ export async function submitTransaction(_previous:TransactionState,form:FormData
   const client=await createClient();
   const {data,error}=order?await client.rpc("create_production_order",order):await client.rpc("register_inventory_operation",operation!);
   if(error) {
-   const definitive=["23505","23503","42501","22023","22P02","23514","22003"].includes(error.code);
+   const definitive=["PDR01","23505","23503","42501","22023","22P02","23514","22003"].includes(error.code);
+   if(error.code==="PDR01")revalidatePath("/painel/entregador","layout");
    return fail(definitive?operationError(error.code):"A conexão não confirmou o resultado. Repita a mesma tentativa sem alterar os dados.",!definitive);
   }
   const id=order?data?.order_id:data?.operation_id;

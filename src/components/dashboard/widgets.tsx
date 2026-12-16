@@ -8,9 +8,9 @@ import {Badge} from "../ui/badge";
 export function DashboardWidgets({data,role,models,access}:{data:DashboardData;role:Role;models:{id:string}[];access?:AccessContext}) {
  const ids=new Set(models.map(model=>model.id));const alerts=data.alerts.filter(alert=>ids.has(alert.bag_id));
  const shortcuts:{label:string;href:string;icon:IconName}[]=role==="gerente_logistico"?[
-  {label:"Nova Remessa",href:"/painel/expedicao/nova",icon:"box"},{label:"Registrar Recolhimento",href:"/painel/entregador",icon:"truck"},{label:"Cadastrar Modelo",href:"/painel/cadastros/bolsas",icon:"plus"},
+  {label:"Nova Remessa",href:"/painel/expedicao/nova",icon:"box"},{label:"Registrar Recolhimento",href:"/painel/entregador?operacao=recolhimentos",icon:"truck"},{label:"Cadastrar Modelo",href:"/painel/cadastros/bolsas",icon:"plus"},
  ]:role==="motorista"?[
-  {label:"Confirmar entrega",href:"/painel/entregas",icon:"truck"},{label:"Registrar Recolhimento",href:"/painel/entregador",icon:"bag"},{label:"Consultar modelos",href:"/painel/cadastros/bolsas",icon:"layers"},
+  {label:"Confirmar entrega",href:"/painel/entregador",icon:"truck"},{label:"Registrar Recolhimento",href:"/painel/entregador?operacao=recolhimentos",icon:"bag"},{label:"Consultar modelos",href:"/painel/cadastros/bolsas",icon:"layers"},
  ]:[{label:"Consultar produção",href:"/painel/pedidos",icon:"chart"},{label:"Consultar prazos",href:"/painel/prazos",icon:"orders"},{label:"Relatórios",href:"/painel/exportacoes",icon:"file"}];
  return <div className="grid items-stretch gap-4 lg:grid-cols-3">
   <section className="min-w-0 rounded-xl border bg-white p-4 shadow-sm"><h2 className="mb-2 text-sm font-semibold">Acesso Rápido</h2><div>{shortcuts.filter(item=>!access||allowedPath(access,item.href)).map(item=><AllowedLink access={access} key={item.href} href={item.href} className="flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs text-slate-600 transition-colors hover:bg-mint"><Icon name={item.icon} className="size-4 shrink-0 text-olive"/>{item.label}<Icon name="chevron" className="ml-auto size-3"/></AllowedLink>)}</div></section>

@@ -64,6 +64,7 @@ set local role authenticated;
 do $$ begin
  if exists(select from public.production_kit_distribution where kit_id=current_setting('test.historical_kit')::uuid) then raise exception 'Vazamento multiempresa';end if;
  if exists(select from public.production_tracking where order_id=current_setting('test.historical_order')::uuid) then raise exception 'Destinatários visíveis a outra empresa';end if;
+ if exists(select from public.driver_open_receipts where kit_id=current_setting('test.historical_kit')::uuid) then raise exception 'Recolhimento visível a outra empresa';end if;
  begin perform public.register_historical_distribution(gen_random_uuid(),current_setting('test.historical_order')::uuid,current_setting('test.historical_workshop')::uuid,1,current_date,'Origem');raise exception 'Referências de outra empresa aceitas';exception when invalid_parameter_value then null;end;
 end $$;
 reset role;

@@ -15,7 +15,7 @@ set local role authenticated;
 do $test$
 declare
  cid uuid:=current_setting('test.company')::uuid; bid uuid:=current_setting('test.bag')::uuid; wid uuid:=current_setting('test.workshop')::uuid;
- today date:=(now() at time zone 'America/Sao_Paulo')::date; oid uuid; t uuid; k1 uuid; k2 uuid; req uuid; ext uuid; op uuid;
+ today date:=(now() at time zone 'America/Sao_Paulo')::date; oid uuid; t uuid; k1 uuid; k2 uuid; req uuid; ext uuid; op uuid; closed_key uuid; closed_result jsonb; k3 uuid; w2 uuid;
  items jsonb; result_data jsonb; item_id uuid; other_id uuid:=gen_random_uuid(); n bigint;
 begin
  insert into public.bag_checklist_items(company_id,bag_id,material_id,label,input_type,default_quantity) values(cid,bid,current_setting('test.material')::uuid,'Material','checkbox',1) returning id into t;
@@ -29,6 +29,7 @@ begin
  if (select count(*) from public.shipment_deadline_events where kit_id=k1)<>1 then raise exception 'Prazo inicial duplicado';end if;
  k2:=(public.create_shipment_kit(gen_random_uuid(),oid,wid,40,items,p_due_on=>today+2)->>'kit_id')::uuid;
  if exists(select 1 from public.production_deadlines where kit_id in(k1,k2)) then raise exception 'Previsão incluída como produção';end if;
+ if exists(select 1 from public.driver_open_receipts where kit_id in(k1,k2)) then raise exception 'Previsão liberou recolhimento';end if;
  begin perform public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"1"}]',p_kit_id=>k1);raise exception 'Recolhimento sem saída aceito';exception when invalid_parameter_value then null;end;
  select id into item_id from public.shipment_kit_items where kit_id=k1;
  perform public.submit_shipment_checklist(gen_random_uuid(),k1,jsonb_build_array(jsonb_build_object('kit_item_id',item_id,'mode','complete')));
@@ -37,6 +38,23 @@ begin
  if (select deadline_status from public.production_deadlines where kit_id=k1)<>'no_prazo' or (select deadline_status from public.production_deadlines where kit_id=k2)<>'a_vencer' then raise exception 'Classificação incorreta';end if;
  begin perform public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"1"}]');raise exception 'Recolhimento sem remessa aceito';exception when invalid_parameter_value then null;end;
  begin perform public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"1"}]',p_kit_id=>other_id);raise exception 'Remessa inválida aceita';exception when invalid_parameter_value then null;end;
+ if (select count(*) from public.driver_collection_workshops where company_id=cid and bag_id=bid)<>1 or
+    (select count(*) from public.driver_collection_models where company_id=cid and id=bid)<>1 then
+  raise exception 'Duas remessas duplicaram a facção ou o modelo';
+ end if;
+ insert into public.workshops(company_id,name) values(cid,'__deadline_other_workshop__') returning id into w2;
+ begin perform public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,w2,'[{"quantity":"1"}]',p_kit_id=>k1);
+  raise exception 'Recolhimento aceito na facção errada';exception when invalid_parameter_value then null;end;
+ k3:=(public.create_shipment_kit(gen_random_uuid(),oid,w2,20,items,p_due_on=>today+2)->>'kit_id')::uuid;
+ select id into item_id from public.shipment_kit_items where kit_id=k3;
+ perform public.submit_shipment_checklist(gen_random_uuid(),k3,jsonb_build_array(jsonb_build_object('kit_item_id',item_id,'mode','complete')));
+ if not exists(select 1 from public.driver_collection_workshops where company_id=cid and bag_id=bid and id=w2) then
+  raise exception 'Facção da nova expedição não apareceu';
+ end if;
+ perform public.exclude_shipment_kit(gen_random_uuid(),k3);
+ if exists(select 1 from public.driver_collection_workshops where company_id=cid and bag_id=bid and id=w2) then
+  raise exception 'Facção sem outra pendência permaneceu após retirada';
+ end if;
  ext:=gen_random_uuid();result_data:=public.extend_shipment_deadline(ext,k1,today+7,today+5,'Acordo com a facção');
  if result_data<>public.extend_shipment_deadline(ext,k1,today+7,today+5,'Acordo com a facção') then raise exception 'Replay de prorrogação divergente';end if;
  if (select count(*) from public.shipment_deadline_events where kit_id=k1)<>2 then raise exception 'Prorrogação duplicada';end if;
@@ -51,10 +69,24 @@ begin
  begin perform public.register_inventory_operation(req,'bag_receipt',oid,wid,'[{"quantity":"20"}]',p_kit_id=>k2);raise exception 'Replay trocou remessa';exception when invalid_parameter_value then null;end;
  perform public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"10"}]',p_kit_id=>k2);
  if (select remaining_quantity from public.shipment_receipt_progress where kit_id=k1)<>'40' or (select remaining_quantity from public.shipment_receipt_progress where kit_id=k2)<>'30' then raise exception 'Parciais misturadas entre remessas';end if;
- op:=(public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"40"}]',p_kit_id=>k1)->>'operation_id')::uuid;
+ closed_key:=gen_random_uuid();
+ closed_result:=public.register_inventory_operation(closed_key,'bag_receipt',oid,wid,'[{"quantity":"40"}]',p_kit_id=>k1);
+ op:=(closed_result->>'operation_id')::uuid;
+ if exists(select 1 from public.driver_open_receipts where kit_id=k1) then raise exception 'Remessa encerrada saiu no formulário';end if;
+ if not exists(select 1 from public.driver_collection_workshops where company_id=cid and bag_id=bid and id=wid) then
+  raise exception 'Facção com outra remessa pendente foi ocultada';
+ end if;
+ if closed_result<>public.register_inventory_operation(closed_key,'bag_receipt',oid,wid,'[{"quantity":"40"}]',p_kit_id=>k1) then
+  raise exception 'Encerramento impediu replay idempotente';
+ end if;
+ begin perform public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"1"}]',p_kit_id=>k1);
+  raise exception 'Remessa encerrada aceitou nova operação';exception when sqlstate 'PDR01' then null;end;
  if exists(select 1 from public.production_deadlines where kit_id=k1) then raise exception 'Remessa concluída permanece pendente';end if;
  perform public.register_inventory_operation(gen_random_uuid(),'reversal',p_reversal_of=>op);
  if (select remaining_quantity from public.production_deadlines where kit_id=k1)<>'40' then raise exception 'Estorno não reabriu pendência';end if;
+ if (select remaining_quantity from public.driver_open_receipts where kit_id=k1) is distinct from '40' then
+  raise exception 'Estorno não reabriu o recolhimento';
+ end if;
  result_data:=public.register_inventory_operation(gen_random_uuid(),'bag_receipt',oid,wid,'[{"quantity":"50"}]',p_kit_id=>k1);
  if not(result_data->'warnings' @> '[{"code":"recebimento_excedente_remessa"}]') then raise exception 'Excesso não gerou aviso';end if;
  perform public.register_inventory_operation(gen_random_uuid(),'reversal',p_reversal_of=>(result_data->>'operation_id')::uuid);

@@ -7,7 +7,7 @@ export function navigationFor(role:Role,access?:import("./auth/authorization").A
  const groups:NavGroup[]=[
   {label:"Principal",items:[{href:"/painel",label:"Visão geral",icon:"home"},{href:"/painel/pedidos",label:"Pedidos de produção",icon:"orders"}]},
   {label:"Produção e facções",items:[{href:"/painel/prazos",label:"Prazos de produção",icon:"orders"}]},
-  {label:"Materiais e logística",items:[{href:"/painel/estoque/materiais",label:"Estoque de materiais",icon:"layers"},{href:"/painel/expedicao",label:"Expedição",icon:"box"},{href:"/painel/entregas",label:"Entregas de materiais",icon:"truck"},{href:"/painel/entregador",label:"Entregas e recolhimentos",icon:"truck"}]},
+  {label:"Materiais e logística",items:[{href:"/painel/estoque/materiais",label:"Estoque de materiais",icon:"layers"},{href:"/painel/expedicao",label:"Expedição",icon:"box"},{href:"/painel/entregador",label:"Entregas e recolhimentos",icon:"truck"}]},
   {label:"Produto final",items:[{href:"/painel/estoque/bolsas",label:"Bolsas prontas",icon:"bag"}]},
   {label:"Cadastros",items:[{href:"/painel/cadastros/faccoes",label:"Facções e costureiros",icon:"users"},{href:"/painel/cadastros/bolsas",label:"Modelos de bolsas",icon:"bag"},{href:"/painel/modelos",label:"Modelos e checklists",icon:"check"},{href:"/painel/cadastros/materiais",label:"Materiais e insumos",icon:"layers"}]},
   {label:"Consultas",items:[{href:"/painel/movimentacoes",label:"Histórico de movimentos",icon:"history"},{href:"/painel/exportacoes",label:"Relatórios e documentos",icon:"file"}]},

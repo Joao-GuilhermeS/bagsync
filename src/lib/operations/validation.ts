@@ -61,6 +61,7 @@ export function formatQuantity(value:string):string {
  return match[1]+match[2].replace(/\B(?=(\d{3})+(?!\d))/g,".")+(match[3]?","+match[3]:"");
 }
 export function operationError(code?:string):string {
+ if(code==="PDR01")return "A remessa não tem mais saldo a recolher. Consulte os pedidos em aberto.";
  if(code==="42501")return "Seu perfil não permite esta operação.";
  if(code==="23505")return "Registro já utilizado ou operação já estornada. Confira o histórico.";
  if(code==="23503")return "Pedido, facção ou produto indisponível para sua empresa.";

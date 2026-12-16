@@ -5,7 +5,7 @@ import {Icon} from "../ui/icon";
 import {formatQuantity} from "@/lib/operations/validation";
 import {workshopContact,type WorkshopContact} from "@/lib/shipments/contact";
 import {complementRouteLabel} from "@/lib/shipments/complement-label";
-import {DeliveryConfirmationForm} from "@/app/painel/entregas/confirmation-form";
+import {DeliveryConfirmationForm} from "@/app/painel/entregador/confirmation-form";
 export type DeliveryCardData={id:string;kitId:string;workshop:WorkshopContact;model:string;order:string;bags:string;issued:string;delivered:string|null;note:string|null;status:string;dispatchType:"original"|"complemento";complementOfSubmissionId:string|null};
 export function DeliveryCard({data,canConfirm}:{data:DeliveryCardData;canConfirm:boolean}){
  const contact=workshopContact(data.workshop);
