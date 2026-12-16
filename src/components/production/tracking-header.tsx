@@ -1,12 +1,31 @@
 import Link from "next/link";
 import {InfoTooltip} from "../ui/info-tooltip";
-import {Icon} from "../ui/icon";
-type Props={bag:string;name:string;orders:{id:string;name:string}[];workshops:{id:string;name:string}[];filters:{pedido?:string;faccao?:string;pendentes?:string};count:number};
-export function TrackingHeader({bag,name,orders,workshops,filters,count}:Props){return <>  <header><Link href="/painel/producao" className="mb-1 inline-flex min-h-11 items-center gap-2 text-xs text-slate-500 hover:text-olive"><Icon name="back" className="size-4"/>Voltar aos modelos</Link><div className="flex flex-wrap items-center gap-1"><h1 className="break-words text-2xl font-semibold tracking-tight">Produção: {name}</h1><InfoTooltip text="A primeira saída válida distribui a quantidade de bolsas da remessa. Complementos não duplicam essa quantidade. Cada pedido e facção mantém seus saldos. Estornos são considerados. Concluído indica saldo pendente zerado, sem encerrar o pedido; remessas sem saída válida não entram na distribuição."/></div></header>
-  <form key={`${filters.pedido??""}:${filters.faccao??""}:${filters.pendentes??""}`} method="get" className="flex flex-wrap items-end gap-3 rounded-xl border bg-white p-3">
-   <div className="min-w-40 flex-1"><label htmlFor="tracking-order" className="mb-1 block text-xs font-medium text-slate-500">Pedido</label><select id="tracking-order" name="pedido" defaultValue={filters.pedido??""} className="field-input min-h-11 text-sm"><option value="">Todos os pedidos</option>{orders.map(order=><option key={order.id} value={order.id}>{order.name}</option>)}</select></div>
-   <div className="min-w-40 flex-1"><label htmlFor="tracking-workshop" className="mb-1 block text-xs font-medium text-slate-500">Facção</label><select id="tracking-workshop" name="faccao" defaultValue={filters.faccao??""} className="field-input min-h-11 text-sm"><option value="">Todas as facções</option>{workshops.map(workshop=><option key={workshop.id} value={workshop.id}>{workshop.name}</option>)}</select></div>
-   <label className="flex min-h-11 items-center gap-2 text-xs text-slate-600"><input type="checkbox" name="pendentes" value="sim" defaultChecked={!!filters.pendentes} className="size-4 rounded"/>Somente com bolsas pendentes</label><button className="btn-primary px-4 py-2 text-xs">Filtrar</button><Link href={`/painel/producao/${bag}`} className="inline-flex min-h-11 items-center px-2 text-xs text-slate-500 hover:text-olive">Limpar</Link>
+
+type Props = {href: string; workshops: {id: string; name: string}[]; filters: Record<string, string>; count: number};
+
+export function TrackingHeader({href, workshops, filters, count}: Props) {
+ return <>
+  <div className="flex items-center gap-2">
+   <h2 className="text-lg font-semibold">Costureiros e facções</h2>
+   <InfoTooltip text="Cada remessa conta uma vez, na primeira conferência válida. Complementos não duplicam a distribuição. Concluído indica que o saldo a recolher da facção está zerado."/>
+  </div>
+  <form key={`${filters.faccao ?? ""}:${filters.pendentes ?? ""}`} method="get" className="flex flex-wrap items-end gap-3 rounded-xl border bg-surface p-3">
+   <div className="min-w-40 flex-1">
+    <label htmlFor="tracking-workshop" className="mb-1 block text-xs font-medium text-text-secondary">Facção / costureiro</label>
+    <select id="tracking-workshop" name="faccao" defaultValue={filters.faccao ?? ""} className="field-input min-h-11 w-full text-sm">
+     <option value="">Todas as facções que receberam o componente</option>
+     {workshops.map(workshop => <option key={workshop.id} value={workshop.id}>{workshop.name}</option>)}
+    </select>
+   </div>
+   <label className="flex min-h-11 items-center gap-2 text-xs text-text-secondary">
+    <input type="checkbox" name="pendentes" value="sim" defaultChecked={!!filters.pendentes} className="size-4 rounded"/>
+    Somente com saldo a recolher
+   </label>
+   <button className="btn-primary px-4 py-2 text-xs">Filtrar</button>
+   <Link href={href} className="inline-flex min-h-11 items-center px-2 text-xs text-olive">Limpar</Link>
   </form>
-  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><p>{count} combinação(ões) de pedido e facção</p><span>Datas em horário de Brasília</span></div>
-</>;}
+  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
+   <p>{count} facção(ões) / costureiro(s)</p><span>Horário de Brasília</span>
+  </div>
+ </>;
+}

@@ -20,6 +20,6 @@ export async function excludeShipmentKit(_previous:ExclusionState,form:FormData)
   if(error.code==="22023"||error.code==="42501")return fail(error.message);
   return fail("Não foi possível confirmar a exclusão. Atualize a lista antes de tentar novamente.");
  }
- for(const path of ["/painel","/painel/expedicao","/painel/pedidos","/painel/producao","/painel/entregador","/painel/prazos"])revalidatePath(path,"layout");
+ for(const path of ["/painel","/painel/expedicao","/painel/pedidos","/painel/entregador","/painel/prazos"])revalidatePath(path,"layout");
  return {success:true,message:"Expedição retirada do planejamento. O histórico de estoque foi preservado."};
 }

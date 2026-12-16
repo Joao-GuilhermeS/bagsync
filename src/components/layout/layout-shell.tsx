@@ -33,7 +33,7 @@ export function LayoutShell({company, role, logout, children,access}: {company:s
   const bottom:NavItem[] = ([
     {href:"/painel",label:"Início",icon:"home"},
     role === "gestor" ? {href:"/painel/exportacoes",label:"Relatórios",icon:"file"} : {href:"/painel/entregador",label:"Entregas",icon:"truck"},
-    {href:"/painel/producao",label:"Produção",icon:"chart"},
+    {href:"/painel/pedidos",label:"Pedidos",icon:"orders"},
     {href:"/painel/estoque/materiais",label:"Estoque",icon:"layers"},
   ] satisfies NavItem[]).filter(item=>!access||allowedPath(access,item.href));
   return <ToastProvider><div className="min-h-dvh bg-background">

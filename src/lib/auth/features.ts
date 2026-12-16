@@ -18,7 +18,7 @@ export function pathFeatures(path:string):Feature[]{
  if(path.startsWith("/painel/expedicao")||path.startsWith("/painel/remessas"))return ["consultas","expedicao"];
  if(path.startsWith("/painel/cadastros")||path.startsWith("/painel/modelos"))return ["consultas","cadastros"];
  if(path.startsWith("/painel/entreg"))return ["consultas","motorista"];
- if(path.startsWith("/painel/pedidos"))return ["consultas","pedidos"];
+ if(path.startsWith("/painel/pedidos"))return ["consultas","pedidos","observacoes"];
  if(path.startsWith("/painel/estoque")||path.startsWith("/painel/movimentacoes"))return ["consultas","estoque"];
  if(path.startsWith("/painel/prazos"))return ["consultas","prazos"];
  if(path.startsWith("/painel/producao"))return ["consultas","observacoes"];
@@ -27,6 +27,6 @@ export function pathFeatures(path:string):Feature[]{
 }
 export function allowedPath(access:AccessContext,path:string){const required=pathFeatures(path);return required.length===0||required.some(feature=>hasFeature(access,feature));}
 export function landingPath(access:AccessContext){
- for(const path of ["/painel","/painel/producao","/painel/entregador","/painel/cadastros/bolsas","/painel/pedidos","/painel/estoque","/painel/expedicao","/painel/prazos","/painel/administracao"])if(allowedPath(access,path))return path;
+ for(const path of ["/painel","/painel/pedidos","/painel/entregador","/painel/cadastros/bolsas","/painel/estoque","/painel/expedicao","/painel/prazos","/painel/administracao"])if(allowedPath(access,path))return path;
  return "/painel/acesso-restrito";
 }

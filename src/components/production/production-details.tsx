@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useRef,useState} from "react";
-import {DownloadButton} from "../exportacoes/download";
-import {ProductionNoteForm} from "./note-form";
+import {DownloadButton} from "@/app/painel/exportacoes/download";
+import {ProductionNoteForm} from "@/app/painel/pedidos/note-form";
 import {FormDrawer} from "@/components/ui/drawer";
 import {LoadingRegion,Skeleton} from "@/components/ui/skeleton";
 import {Badge} from "@/components/ui/badge";
@@ -13,7 +13,7 @@ const labels={distributions:"Distribuições",receipts:"Recolhimentos",notes:"Ob
 const roles={gerente_logistico:"Gerente Logístico",motorista:"Motorista",gestor:"Gestor"};
 const date=(value:string|null|undefined)=>value?new Date(value).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}):"—";
 
-export function ProductionDetails({bag,row,canNote=true}:{bag:string;row:ProductionRow;canNote?:boolean}) {
+export function ProductionDetails({historyPath,bag,row,canNote}:{historyPath:string;bag:string;row:ProductionRow;canNote:boolean}) {
  const [opened,setOpened]=useState(false),[kind,setKind]=useState<HistoryKind>("distributions");
  const [data,setData]=useState<ProductionHistory|null>(null),[pending,setPending]=useState(false),[error,setError]=useState("");
  const controller=useRef<AbortController|null>(null);
@@ -22,7 +22,7 @@ export function ProductionDetails({bag,row,canNote=true}:{bag:string;row:Product
   controller.current?.abort();const current=new AbortController();controller.current=current;setPending(true);setError("");
   try{
    const query=new URLSearchParams({modelo:bag,pedido:row.order_id,faccao:row.workshop_id,tipo:next,pagina:String(page)});
-   const response=await fetch(`/painel/producao/historico?${query}`,{cache:"no-store",signal:current.signal});const body=await response.json();
+   const response=await fetch(`${historyPath}?${query}`,{cache:"no-store",signal:current.signal});const body=await response.json();
    if(!response.ok)throw new Error(typeof body.error==="string"?body.error:"Não foi possível consultar o histórico.");
    if(controller.current===current)setData(body as ProductionHistory);
   }catch(reason){if(!current.signal.aborted)setError(reason instanceof Error?reason.message:"Falha na consulta.");}

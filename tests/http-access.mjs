@@ -12,7 +12,8 @@ try {
  routes.push("/painel/remessas","/painel/remessas/nova","/painel/remessas/11111111-1111-4111-8111-111111111111");
  routes.push("/painel/entregador","/painel/entregador/11111111-1111-4111-8111-111111111111","/painel/entregador/11111111-1111-4111-8111-111111111111/22222222-2222-4222-8222-222222222222");
  routes.push("/painel/remessas/11111111-1111-4111-8111-111111111111/preencher","/painel/remessas/11111111-1111-4111-8111-111111111111/preenchimentos");
- routes.push("/painel/producao","/painel/producao/11111111-1111-4111-8111-111111111111");
+ const component = "/painel/pedidos/11111111-1111-4111-8111-111111111111/componentes/22222222-2222-4222-8222-222222222222";
+ routes.push(component, "/painel/producao","/painel/producao/11111111-1111-4111-8111-111111111111");
  routes.push("/painel/modelos","/painel/modelos/11111111-1111-4111-8111-111111111111/checklist");
  routes.push("/painel/pedidos/novo","/painel/prazos","/painel/visao-geral");
  routes.push("/painel/movimentacoes?material=11111111-1111-4111-8111-111111111111","/painel/movimentacoes?bolsa=11111111-1111-4111-8111-111111111111");
@@ -27,6 +28,8 @@ try {
  }
  const canonicalPdf=await fetch(`http://127.0.0.1:${port}/painel/expedicao/11111111-1111-4111-8111-111111111111/preenchimentos/22222222-2222-4222-8222-222222222222/pdf`);assert.equal(canonicalPdf.status,401);assert.ok(canonicalPdf.headers.get("cache-control").includes("no-store"));
  const login=await fetch(`http://127.0.0.1:${port}/login`);assert.equal(login.status,200);assert.ok((await login.text()).includes("Acesse sua empresa"));
- const history=await fetch(`http://127.0.0.1:${port}/painel/producao/historico?tipo=notes`);assert.equal(history.status,401);assert.ok(history.headers.get("cache-control").includes("no-store"));assert.equal(history.headers.get("content-disposition"),null);assert.equal(typeof(await history.json()).error,"string");
+ for (const path of [component + "/historico", "/painel/producao/historico"]) {
+ const history=await fetch(`http://127.0.0.1:${port}${path}?tipo=notes`);assert.equal(history.status,401);assert.ok(history.headers.get("cache-control").includes("no-store"));assert.equal(history.headers.get("content-disposition"),null);assert.equal(typeof(await history.json()).error,"string");
+ }
  console.log(`HTTP OK: login 200 e ${routes.length} rotas protegidas, quatro arquivos e histórico negados sem sessão.`);
 } catch(error){console.error(error);process.exitCode=1;} finally {server.kill();}

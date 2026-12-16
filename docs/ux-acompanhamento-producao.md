@@ -1,6 +1,14 @@
 # Acompanhamento de produção — tabela e histórico
 
-## Escopo e aceite
+## Fluxo integrado em Pedidos de produção — 16/12/2026
+
+Os cards em `/painel/pedidos` abrem uma tabela de componentes com ações por linha. O nome do componente abre `/painel/pedidos/[id]/componentes/[component]`, com resumo, facções destinatárias e acesso às operações de recolhimento. Um pedido legado sem grupo aparece com seu componente original e mantém os IDs operacionais.
+
+O grupo do componente é validado na empresa da sessão. A tabela e os filtros usam a view `production_tracking` com empresa, ID operacional do componente e modelo, incluindo somente destinatários com distribuição válida. A gaveta mantém distribuições, recolhimentos, observações, romaneios, avisos e paginação. A aba de operações preserva os recolhimentos legados consultáveis pelos perfis autorizados.
+
+A antiga entrada do menu foi removida. `/painel/producao` abre Pedidos, e links antigos por modelo com `pedido` válido abrem o detalhe do componente, preservando os filtros aplicáveis. A API antiga de histórico segue disponível para compatibilidade. As consultas usam RLS e as views e RPCs existentes.
+
+## Escopo e aceite da interface anterior
 
 Refinamento visual do detalhe por modelo em `/painel/producao/[bag]`, preservando autorização, RLS, cálculos, filtros GET e paginação de 25 combinações de pedido/facção.
 

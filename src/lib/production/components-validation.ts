@@ -20,5 +20,5 @@ export function parseComponents(form:FormData){
  return {requestKey,groupId:groupId as string|null,name,components};
 }
 
-export type ComponentProgress={id:string;group_id:string|null;component_name:string|null;bag_id:string;model_name:string;expected_quantity:string;distributed_quantity:string;received_quantity:string;remaining_quantity:string;excess_receipt:boolean;archived_at:string|null};
+export type ComponentProgress={id:string;group_id:string|null;name:string;component_name:string|null;bag_id:string;model_name:string;expected_quantity:string;distributed_quantity:string;received_quantity:string;remaining_quantity:string;excess_receipt:boolean;archived_at:string|null};
 export type OrderOverview={id:string;name:string;created_at:string;grouped:boolean;component_count:string;expected_quantity:string;received_quantity:string;remaining_quantity:string;excess_receipt:boolean;components:string};
