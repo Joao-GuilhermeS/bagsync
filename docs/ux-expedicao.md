@@ -12,6 +12,8 @@ Atualização: 28/10/2026. Escopo aprovado pelo responsável: reorganizar a Expe
 
 Em Trânsito agrupa envios emitidos ainda `a_entregar`: não representa rastreamento nem cria um novo estado no banco. Kit incompleto e transporte são dimensões independentes. Complementos podem produzir novos envios; estornos são preservados. A remessa fica em trânsito enquanto existir envio ativo pendente; fica entregue quando todos os envios ativos forem confirmados. Sem envio ativo, fica pendente.
 
+Após um resultado confirmado, **Nova remessa** volta à seleção com campos e checklist limpos e gera chaves novas para a próxima criação e emissão. A mesma saída está disponível após conferir uma remessa ou um complemento existente. Quando o resultado é incerto, o assistente mantém o contexto e as chaves da tentativa para permitir uma repetição segura.
+
 ## Componentes e estado
 
 - `components/expedition/expedition-list.tsx`: filtros locais, cards e paginação de 12 itens.
@@ -35,6 +37,8 @@ Migration `20261130120000_optional_shipment_material_quantities.sql` flexibiliza
 Mapas usam endereço codificado; telefone e WhatsApp usam dígitos validados. Número nacional completo recebe código 55; número local sem DDD não recebe DDD presumido. Links não enviam mensagens automaticamente. Referências: [Google Maps URLs](https://developers.google.com/maps/documentation/urls/get-started), [WhatsApp click-to-chat](https://faq.whatsapp.com/5913398998672934/?locale=pt_BR).
 
 ## Validação do incremento
+
+Para repetir a regressão de expedições consecutivas, inicie um servidor novo com `node tests/production-flow-http.mjs --serve`, abra `http://127.0.0.1:3191/login` com a CLI do Playwright e execute `playwright-cli run-code --filename=tests/expedition-repeat.playwright.js`. A regressão usa um Supabase simulado e cobre emissão em sequência, repetição da ação incerta e nova seleção após salvar uma previsão.
 
 - 62 testes Node aprovados, incluindo cinco novos testes de parsing, idempotência, associação ao snapshot, estados de transporte e contatos.
 - Lint e `npx next build --webpack` aprovados. O comando padrão do projeto continua usando Next/Turbopack; não foi substituído.

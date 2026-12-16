@@ -85,11 +85,20 @@ const fixtures = {
  shipment_kits: [{...driverOpenKit, id: kit, created_at: stamp, historical_distributed_on: null, excluded_at: null}],
  shipment_kit_status: [{company_id: company, kit_id: kit, status: "incompleto", item_count: "3", pending_items: "1"}],
  shipment_kit_complements: [],
+ production_order_groups: [{id: group, company_id: company, name: "Pedido de teste"}],
+ production_order_checklist_items: [{
+  id: uuid(60), company_id: company, production_order_id: component, source_template_item_id: null,
+  material_id: uuid(50), label: "Linha para expedição", input_type: "checkbox", position: 1,
+  active: true, default_quantity: "2",
+ }],
+ shipment_kit_items: [],
  inventory_operations: [],
  stock_movements: [],
 };
 const notes = [{id: uuid(40), created_at: stamp, created_role: "gestor", note: "Observação de teste"}];
 let historyCalls = 0;
+const expeditionCreates = new Map();
+const expeditionIssues = new Map();
 const mockErrors = [];
 const json = (response, value, status = 200, headers = {}) => {
  response.writeHead(status, {"content-type": "application/json", ...headers}).end(JSON.stringify(value));
@@ -135,6 +144,41 @@ const mock = createServer(async (request, response) => {
    assert.ok(account.permissions.includes("observacoes"));
    notes.unshift({id: uuid(45), note: input.p_note, created_at: stamp, created_role: account.role});
    return json(response, {note_id: uuid(45)});
+  }
+  if (resource === "create_shipment_kit") {
+   const input = await readBody(request);
+   assert.ok(account.permissions.includes("expedicao"));
+   const existing = expeditionCreates.get(input.p_request_key);
+   if (existing) {
+    assert.deepEqual(input, existing.input);
+    return json(response, {kit_id: existing.id});
+   }
+   const id = uuid(600 + expeditionCreates.size);
+   expeditionCreates.set(input.p_request_key, {id, input});
+   fixtures.shipment_kit_items.push({id: uuid(700 + expeditionCreates.size), company_id: company,
+    kit_id: id, production_order_checklist_item_id: uuid(60), template_item_id: null});
+   return json(response, {kit_id: id});
+  }
+  if (resource === "submit_shipment_checklist_review") {
+   const input = await readBody(request);
+   assert.ok(account.permissions.includes("expedicao"));
+   const existing = expeditionIssues.get(input.p_request_key);
+   if (existing) assert.deepEqual(input, existing);
+   else {
+    expeditionIssues.set(input.p_request_key, input);
+    if (expeditionIssues.size === 1) return json(response, {code: "08006", message: "Falha de rede simulada"}, 503);
+   }
+   const submissionId = uuid(800 + [...expeditionIssues.keys()].indexOf(input.p_request_key));
+   if (!dispatches.some(dispatch => dispatch.submission_id === submissionId)) {
+    dispatches.push({...dispatches[0], kit_id: input.p_kit_id, submission_id: submissionId});
+   }
+   return json(response, {submission_id: submissionId});
+  }
+  if (resource === "set_shipment_kit_review") {
+   const input = await readBody(request);
+   assert.ok(account.permissions.includes("expedicao"));
+   assert.ok([...expeditionCreates.values()].some(entry => entry.id === input.p_kit_id));
+   return json(response, {saved: true});
   }
   const source = resource === "company_users" ? [{user_id: account.id, company_id: company, role: account.role}] : fixtures[resource];
   assert.ok(source, `Recurso de teste não reconhecido: ${url.pathname}`);
@@ -335,6 +379,17 @@ try {
   assert.match(expeditions, /aria-label="Ações da remessa de Modelo de teste · Facção 01"/);
   assert.match(expeditions, /Preparar complemento/);
   assert.match(expeditions, /Histórico da remessa/);
+ });
+ await scenario("Nova remessa abre na seleção e respeita contexto e permissão", async () => {
+  const path = "/painel/expedicao/nova";
+  const fresh = await (await request(path, accounts.manager)).text();
+  assert.match(fresh, /Para quem será esta remessa/);
+  assert.match(fresh, /name="order_id" value=""/);
+  const scoped = await (await request(`${path}?pedido=${component}&faccao=${uuid(101)}`, accounts.manager)).text();
+  assert.match(scoped, new RegExp(`name="order_id" value="${component}"`));
+  assert.match(scoped, new RegExp(`name="workshop_id" value="${uuid(101)}"`));
+  const restricted = await (await request(path, accounts.reader)).text();
+  assert.doesNotMatch(restricted, /Para quem será esta remessa|name="submission_key"/);
  });
  if (process.argv.includes("--serve")) {
   console.log(`Navegador: ${base}${orders}`);
