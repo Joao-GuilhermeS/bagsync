@@ -32,9 +32,9 @@ export function LayoutShell({company, role, logout, children,access}: {company:s
   </div>);
   const bottom:NavItem[] = ([
     {href:"/painel",label:"Início",icon:"home"},
-    role === "gestor" ? {href:"/painel/exportacoes",label:"Relatórios",icon:"file"} : {href:"/painel/entregador",label:"Entregas",icon:"truck"},
+    {href:"/painel/expedicao",label:"Expedição",icon:"box"},
+    {href:"/painel/entregador",label:"Entregas",icon:"truck"},
     {href:"/painel/pedidos",label:"Pedidos",icon:"orders"},
-    {href:"/painel/estoque/materiais",label:"Estoque",icon:"layers"},
   ] satisfies NavItem[]).filter(item=>!access||allowedPath(access,item.href));
   return <ToastProvider><div className="min-h-dvh bg-background">
     <a href="#conteudo-principal" className="fixed top-2 left-2 z-[110] -translate-y-24 rounded-lg bg-white p-3 text-forest focus:translate-y-0">Ir para o conteúdo</a>

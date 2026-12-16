@@ -34,7 +34,13 @@ export function ProductionDetails({historyPath,bag,row,canNote}:{historyPath:str
    <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-50 p-3 text-xs"><div><p className="text-slate-500">Distribuídas</p><strong className="mt-1 block break-all tabular-nums">{formatQuantity(row.distributed_quantity)}</strong></div><div><p className="text-slate-500">Recolhidas</p><strong className="mt-1 block break-all tabular-nums">{formatQuantity(row.received_quantity)}</strong></div><div><p className="text-slate-500">Pendentes</p><strong className="mt-1 block break-all tabular-nums">{formatQuantity(row.remaining_quantity)}</strong></div></div>
    {row.has_excess&&<p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-950">Recolhido acima da quantidade distribuída: {formatQuantity(row.excess_quantity)} bolsas. Confira remessas e estornos.</p>}
    {row.unstarted_kit_count!=="0"&&<p className="text-xs text-slate-500">{row.unstarted_kit_count} remessa(s) sem saída válida, fora do total distribuído.</p>}
-   <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de histórico">{historyKinds.map(value=><button type="button" key={value} aria-pressed={kind===value} onClick={()=>{setKind(value);void load(value,1);}} className={`min-h-11 rounded-lg px-3 text-xs font-medium ${kind===value?"bg-mint text-olive":"border bg-white text-slate-600 hover:bg-slate-50"}`}>{labels[value]}{value==="notes"&&<span className="ml-1 text-slate-500">({data?.kind==="notes"?data.count:row.note_count})</span>}</button>)}</div>
+   <div className="grid grid-cols-3 gap-1.5 sm:gap-2" role="group" aria-label="Tipo de histórico">
+    {historyKinds.map(value=><button type="button" key={value} aria-pressed={kind===value}
+     onClick={()=>{setKind(value);void load(value,1);}}
+     className={`min-h-11 min-w-0 rounded-lg border px-1 py-2 text-center text-[clamp(0.625rem,3.2vw,0.75rem)] font-medium [overflow-wrap:anywhere] ${kind===value?"border-transparent bg-mint text-olive":"bg-white text-slate-600 hover:bg-slate-50"}`}>
+     {labels[value]}{value==="notes"&&<span className="ml-0.5 text-slate-500">({data?.kind==="notes"?data.count:row.note_count})</span>}
+    </button>)}
+   </div>
    {pending&&<LoadingRegion label="Carregando histórico…" className="space-y-3">{[1,2,3].map(index=><Skeleton key={index} className="h-24"/>)}</LoadingRegion>}
    {error&&<div role="alert" className="rounded-xl bg-amber-50 p-3 text-sm"><p>{error}</p><button type="button" className="mt-2 min-h-11 text-olive underline" onClick={()=>void load(kind,data?.kind===kind?data.page:1)}>Tentar novamente</button></div>}
    {!pending&&data?.kind===kind&&<div className="space-y-4">
