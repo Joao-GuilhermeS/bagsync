@@ -1,29 +1,80 @@
 "use client";
+
 import Link from "next/link";
 import {useMemo} from "react";
-import {createColumnHelper,tableFeatures,useTable} from "@tanstack/react-table";
-import {Table,TableHeader,TableHead,TableRow,TableBody,TableCell} from "../ui/table";
-import {Icon} from "../ui/icon";
+import {createColumnHelper, tableFeatures, useTable} from "@tanstack/react-table";
+import {TableHeader, TableHead, TableRow, TableBody} from "../ui/table";
+import {ConsultationCell, ConsultationTable, type ConsultationField} from "../ui/consultation-table";
+import {DropdownMenu, menuItemClass} from "../ui/dropdown-menu";
 import {Badge} from "../ui/badge";
 import {ProductionDetails} from "./production-details";
 import {formatQuantity} from "@/lib/operations/validation";
 import type {ProductionRow} from "@/lib/production/tracking-types";
 
-export type TrackingTableRow=ProductionRow&{phone:string|null};
-const features=tableFeatures({});
-const helper=createColumnHelper<typeof features,TrackingTableRow>();
-const date=(value:string|null)=>value?new Date(value).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"}):"—";
+export type TrackingTableRow = ProductionRow & {phone: string | null};
+const features = tableFeatures({});
+const helper = createColumnHelper<typeof features, TrackingTableRow>();
+const fields: Record<string, ConsultationField> = {
+ workshop_name: {label: "Facção / Costureiro", kind: "primary"},
+ distributed_quantity: {label: "Distribuídas"},
+ received_quantity: {label: "Recolhidas"},
+ remaining_quantity: {label: "A recolher"},
+ dates: {label: "Datas", kind: "wide"},
+ actions: {label: "Ações", kind: "actions"},
+};
+const formatter = new Intl.DateTimeFormat("pt-BR", {dateStyle: "short", timeStyle: "short", timeZone: "America/Sao_Paulo"});
+const amountClass = "text-base font-semibold tabular-nums [overflow-wrap:anywhere]";
 
-export function TrackingTable({historyPath,bag,rows,canNote}:{historyPath:string;bag:string;rows:TrackingTableRow[];canNote:boolean}){
- const columns=useMemo(()=>helper.columns([
-  helper.accessor("workshop_name",{header:"Facção / Costureiro",cell:({row})=><div><p className="break-words font-semibold text-slate-900">{row.original.workshop_name}</p><p className="mt-1 break-words text-[11px] text-slate-500">{row.original.phone||"Contato não informado"}</p></div>}),
-  helper.accessor("distributed_quantity",{header:"Distribuídas",cell:({row})=><div className="text-right"><strong className="break-all tabular-nums">{formatQuantity(row.original.distributed_quantity)}</strong>{row.original.unstarted_kit_count!=="0"&&<p className="mt-1 text-[10px] text-slate-500" title="Remessas sem saída válida não entram na quantidade distribuída.">{row.original.unstarted_kit_count} sem saída válida</p>}</div>}),
-  helper.accessor("received_quantity",{header:"Recolhidas",cell:({row})=><div className="text-right"><strong className="break-all tabular-nums">{formatQuantity(row.original.received_quantity)}</strong>{row.original.has_excess&&<p className="mt-1 text-[10px] text-amber-900">{formatQuantity(row.original.excess_quantity)} acima do distribuído</p>}</div>}),
-  helper.accessor("remaining_quantity",{header:"Pendentes",cell:({row})=>row.original.has_pending?<Badge tone="pending">{formatQuantity(row.original.remaining_quantity)} pendentes</Badge>:<span title="Saldo pendente zerado. Não encerra o pedido nem inclui remessas sem saída válida."><Badge tone="success">Concluído ✓</Badge></span>}),
-  helper.display({id:"dates",header:"Distribuição / Recolhimento",cell:({row})=><div className="space-y-1 text-[11px] text-slate-500"><p><span className="mr-1 text-slate-400">1ª dist.</span><time dateTime={row.original.first_distribution_at??undefined}>{date(row.original.first_distribution_at)}</time></p>{row.original.last_distribution_at!==row.original.first_distribution_at&&<p><span className="mr-1 text-slate-400">Últ. dist.</span><time dateTime={row.original.last_distribution_at??undefined}>{date(row.original.last_distribution_at)}</time></p>}<p><span className="mr-1 text-slate-400">Últ. recol.</span><time dateTime={row.original.last_receipt_at??undefined}>{date(row.original.last_receipt_at)}</time></p></div>}),
-  helper.display({id:"actions",header:()=> <span className="block text-right">Ações</span>,cell:({row})=><div className="flex items-center justify-end gap-2"><ProductionDetails historyPath={historyPath} canNote={canNote} bag={bag} row={row.original}/><Link href={`/painel/entregador/${bag}/${row.original.workshop_id}?pedido=${row.original.order_id}`} className="btn-secondary px-3 text-xs" aria-label={`Ver movimentações: ${row.original.workshop_name} — ${row.original.order_name}`} title="Ver Movimentações"><Icon name="arrow" className="size-4 shrink-0"/><span className="hidden sm:inline">Movimentações</span></Link></div>}),
- ]),[historyPath,bag,canNote]);
- const table=useTable({features,data:rows,columns,getRowId:row=>`${row.order_id}:${row.workshop_id}`});
- const columnClass=(id:string)=>id==="workshop_name"?"sticky left-0 z-10 w-28 min-w-28 bg-white sm:w-40":id==="actions"?"sticky right-0 z-10 w-28 min-w-28 bg-white shadow-[-4px_0_8px_-6px_#64748b] sm:w-64":id==="dates"?"w-36":id==="remaining_quantity"?"w-32":"w-24 text-right";
- return <div className="overflow-hidden rounded-xl border bg-white shadow-sm"><div role="region" aria-label="Acompanhamento de produção; tabela com rolagem horizontal" tabIndex={0} className="max-w-full overflow-x-auto overscroll-x-contain scroll-smooth"><Table className="min-w-[880px] table-fixed"><caption className="sr-only">Distribuições, recolhimentos e saldos por pedido e facção, com datas em Brasília</caption><TableHeader>{table.getHeaderGroups().map(group=><TableRow key={group.id}>{group.headers.map(header=><TableHead key={header.id} className={`${columnClass(header.column.id)} bg-slate-50 px-2 py-2 text-[11px] sm:px-3`}><table.FlexRender header={header}/></TableHead>)}</TableRow>)}</TableHeader><TableBody>{table.getRowModel().rows.map(row=><TableRow key={row.id}>{row.getAllCells().map(cell=><TableCell key={cell.id} className={`${columnClass(cell.column.id)} px-2 py-3 text-xs group-hover:bg-slate-50 sm:px-3`}><table.FlexRender cell={cell}/></TableCell>)}</TableRow>)}{!rows.length&&<TableRow><TableCell colSpan={6} className="h-36 text-center text-sm text-slate-500">Nenhuma facção com distribuição válida para estes filtros.</TableCell></TableRow>}</TableBody></Table></div></div>;
+function EventDate({label, value}: {label: string; value: string | null}) {
+ return <div className="flex flex-wrap gap-x-1.5">
+  <dt className="text-text-secondary">{label}</dt>
+  <dd><time dateTime={value ?? undefined}>{value ? formatter.format(new Date(value)) : "—"}</time></dd>
+ </div>;
+}
+
+export function TrackingTable({historyPath, bag, rows, canNote}: {historyPath: string; bag: string; rows: TrackingTableRow[]; canNote: boolean}) {
+ const columns = useMemo(() => helper.columns([
+  helper.accessor("workshop_name", {cell: ({row: {original}}) => <>
+   <p className="font-semibold">{original.workshop_name}</p>
+   <p className="mt-1 text-xs text-text-secondary">{original.phone || "Contato não informado"}</p>
+  </>}),
+  helper.accessor("distributed_quantity", {cell: ({row: {original}, getValue}) => <>
+   <strong className={amountClass}>{formatQuantity(getValue())}</strong>
+   {original.unstarted_kit_count !== "0" && <p className="mt-1 text-xs text-text-secondary"
+    title="Remessas sem saída válida não entram na quantidade distribuída.">{original.unstarted_kit_count} sem saída válida</p>}
+  </>}),
+  helper.accessor("received_quantity", {cell: ({row: {original}, getValue}) => <>
+   <strong className={amountClass}>{formatQuantity(getValue())}</strong>
+   {original.has_excess && <p className="mt-1 text-xs text-amber-900">{formatQuantity(original.excess_quantity)} acima do distribuído</p>}
+  </>}),
+  helper.accessor("remaining_quantity", {cell: ({row: {original}, getValue}) => <>
+   <strong className={amountClass}>{formatQuantity(getValue())}</strong>
+   <div className="mt-1" title={original.has_pending ? undefined : "Saldo pendente zerado. O pedido pode continuar aberto."}>
+    <Badge tone={original.has_pending ? "pending" : "success"}>{original.has_pending ? "Pendente" : "Concluído"}</Badge>
+   </div>
+  </>}),
+  helper.display({id: "dates", cell: ({row: {original}}) => <dl className="space-y-1 text-xs">
+   <EventDate label="1ª distribuição" value={original.first_distribution_at}/>
+   {original.last_distribution_at !== original.first_distribution_at &&
+    <EventDate label="Última distribuição" value={original.last_distribution_at}/>}
+   <EventDate label="Último recolhimento" value={original.last_receipt_at}/>
+  </dl>}),
+  helper.display({id: "actions", cell: ({row: {original}}) => <DropdownMenu label={`Ações de ${original.workshop_name}`}>
+   <ProductionDetails historyPath={historyPath} canNote={canNote} bag={bag} row={original}/>
+   <Link href={`/painel/entregador/${bag}/${original.workshop_id}?pedido=${original.order_id}`} className={menuItemClass}
+    aria-label={`Ver movimentações: ${original.workshop_name} — ${original.order_name}`}>Ver movimentações</Link>
+  </DropdownMenu>}),
+ ]), [historyPath, bag, canNote]);
+ const table = useTable({features, data: rows, columns, getRowId: row => `${row.order_id}:${row.workshop_id}`});
+
+ return <ConsultationTable label="Distribuições, recolhimentos e saldos por facção">
+  <TableHeader>{table.getHeaderGroups().map(group => <TableRow key={group.id}>
+   {group.headers.map(({id, column}) => <TableHead key={id} data-consultation-kind={fields[column.id].kind}>{fields[column.id].label}</TableHead>)}
+  </TableRow>)}</TableHeader>
+  <TableBody>{table.getRowModel().rows.map(row => <TableRow key={row.id}>
+   {row.getAllCells().map(cell => <ConsultationCell key={cell.id} field={fields[cell.column.id]}><table.FlexRender cell={cell}/></ConsultationCell>)}
+  </TableRow>)}{!rows.length && <TableRow><ConsultationCell colSpan={6} className="py-8 text-center text-text-secondary">
+   Nenhuma facção com distribuição válida para estes filtros.
+  </ConsultationCell></TableRow>}</TableBody>
+ </ConsultationTable>;
 }

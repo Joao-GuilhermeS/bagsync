@@ -13,7 +13,7 @@ export function TrackingHeader({href, workshops, filters, count}: Props) {
    <div className="min-w-40 flex-1">
     <label htmlFor="tracking-workshop" className="mb-1 block text-xs font-medium text-text-secondary">Facção / costureiro</label>
     <select id="tracking-workshop" name="faccao" defaultValue={filters.faccao ?? ""} className="field-input min-h-11 w-full text-sm">
-     <option value="">Todas as facções que receberam o componente</option>
+     <option value="">Todas as facções</option>
      {workshops.map(workshop => <option key={workshop.id} value={workshop.id}>{workshop.name}</option>)}
     </select>
    </div>

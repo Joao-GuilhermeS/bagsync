@@ -8,6 +8,12 @@ O grupo do componente é validado na empresa da sessão. A tabela e os filtros u
 
 A antiga entrada do menu foi removida. `/painel/producao` abre Pedidos, e links antigos por modelo com `pedido` válido abrem o detalhe do componente, preservando os filtros aplicáveis. A API antiga de histórico segue disponível para compatibilidade. As consultas usam RLS e as views e RPCs existentes.
 
+## Leitura responsiva e ações por registro
+
+A tabela de facções mantém quantidades, saldo, situação e datas visíveis. Quando a área de consulta tem menos de 50 rem, as mesmas linhas viram cartões empilhados com rótulos, sem rolagem lateral. O menu `…` concentra Histórico e Movimentações. A gaveta fecha com Escape e devolve o foco ao menu da linha.
+
+Componentes, Estoque, Expedição, Cadastros, checklists e Contas reutilizam o mesmo layout. O seletor compacto do Estoque mantém disponíveis as ordenações por nome e saldo. Consultas em cartões também agrupam ações secundárias, com confirmação de entrega e acesso ao recolhimento em destaque.
+
 ## Escopo e aceite da interface anterior
 
 Refinamento visual do detalhe por modelo em `/painel/producao/[bag]`, preservando autorização, RLS, cálculos, filtros GET e paginação de 25 combinações de pedido/facção.

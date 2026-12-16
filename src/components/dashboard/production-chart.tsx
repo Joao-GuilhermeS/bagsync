@@ -1,4 +1,5 @@
 "use client";
+import {ConsultationRows} from "../ui/consultation-rows";
 
 import {useState,useSyncExternalStore} from "react";
 import {Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from "recharts";
@@ -51,6 +52,8 @@ export function ProductionChart({models,stage,compact=false}:{models:ModelMetric
    </div>
   </div>
   <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500"><p>Modelos {page*pageSize+1}–{page*pageSize+visible.length} de {rows.length} · unidade: bolsas</p>{rows.length>pageSize&&<div className="flex gap-2"><button type="button" aria-label="Modelos anteriores" disabled={page===0} className="btn-secondary min-h-11 px-3 py-2" onClick={()=>setPage(page-1)}><Icon name="back" className="size-4"/></button><button type="button" aria-label="Próximos modelos" disabled={(page+1)*pageSize>=rows.length} className="btn-secondary min-h-11 px-3 py-2" onClick={()=>setPage(page+1)}><Icon name="arrow" className="size-4"/></button></div>}</div>
-  <details className="mt-2 border-t pt-1"><summary className="min-h-8 py-2 text-xs font-medium text-slate-500">Ver quantidades exatas em tabela</summary><div className="overflow-x-auto"><table className="w-full text-left text-sm"><caption className="sr-only">Quantidades dos modelos desta página do gráfico</caption><thead><tr><th scope="col" className="py-3 pr-4">Modelo</th>{stages.map(item=><th key={item.key} scope="col" className="px-3 py-3 text-right">{item.label}</th>)}</tr></thead><tbody>{visible.map(row=><tr key={row.id} className="border-t"><th scope="row" className="py-3 pr-4 font-medium">{row.name}</th>{stages.map(item=><td key={item.key} className="px-3 py-3 text-right tabular-nums">{formatQuantity(row[item.key])}</td>)}</tr>)}</tbody></table></div></details>
+  <details className="mt-2 border-t pt-1"><summary className="min-h-8 py-2 text-xs font-medium text-slate-500">Ver quantidades exatas em tabela</summary><ConsultationRows label="Quantidades dos modelos desta página do gráfico" empty="Nenhum modelo nesta página."
+   fields={[{label:"Modelo",kind:"primary"},...stages.map(item=>({label:item.label}))]}
+   items={visible.map(row=>({id:row.id,cells:[<strong key="name">{row.name}</strong>,...stages.map(item=><span key={item.key} className="tabular-nums">{formatQuantity(row[item.key])}</span>)]}))}/></details>
  </div>;
 }

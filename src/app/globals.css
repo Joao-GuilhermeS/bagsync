@@ -115,3 +115,67 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+@layer utilities {
+  .consultation-container { container: consultation / inline-size; }
+  .consultation-table {
+    @apply rounded-2xl border bg-surface shadow-sm;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  .consultation-table > thead > tr > th { background-color: var(--surface-hover); }
+  .consultation-table > thead > tr:first-child > th:first-child { border-top-left-radius: 1rem; }
+  .consultation-table > thead > tr:first-child > th:last-child { border-top-right-radius: 1rem; }
+  .consultation-table > :is(thead, tbody) > tr > [data-consultation-kind="actions"] {
+    width: 1%;
+    text-align: right;
+  }
+  .consultation-label, .consultation-only-compact { display: none; }
+
+  @container consultation (width < 50rem) {
+    .consultation-only-compact { display: block; }
+    .consultation-table { display: block; border: 0; background: transparent; box-shadow: none; }
+    .consultation-table > thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .consultation-table > thead button { visibility: hidden; }
+    .consultation-table > tbody { display: grid; gap: .75rem; }
+    .consultation-table > tbody > tr {
+      display: grid;
+      position: relative;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .875rem 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: var(--surface);
+    }
+    .consultation-table > tbody > tr > td { min-width: 0; padding: 0; }
+    .consultation-table > tbody > tr > :is([data-consultation-kind="primary"], [data-consultation-kind="wide"], [colspan]) {
+      grid-column: 1 / -1;
+    }
+    .consultation-table > tbody > tr:has(> [data-consultation-kind="actions"] > button) > [data-consultation-kind="primary"] {
+      padding-inline-end: 3.25rem;
+      min-height: 2.75rem;
+    }
+    .consultation-table > tbody > tr > [data-consultation-kind="actions"] {
+      position: absolute;
+      inset-block-start: 1rem;
+      inset-inline-end: 1rem;
+      width: auto;
+    }
+    .consultation-label {
+      display: block;
+      margin-block-end: .25rem;
+      font-size: .75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+  }
+}

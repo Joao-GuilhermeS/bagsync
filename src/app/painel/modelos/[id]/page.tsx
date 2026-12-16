@@ -1,3 +1,4 @@
+import {DropdownMenu,menuItemClass} from "@/components/ui/dropdown-menu";
 import {notFound} from "next/navigation";
 import Link from "next/link";
 import {randomUUID} from "node:crypto";
@@ -28,7 +29,10 @@ export default async function ModelOrderPage({params}:{params:Promise<{id:string
    const componentItems=items.filter(item=>item.production_order_id===component.id);const configured=checklistIsConfigured(componentItems);
    return <article key={component.id} className="surface flex flex-wrap items-center justify-between gap-4 p-5">
     <div className="min-w-0"><div className="mb-2 flex flex-wrap gap-2"><Badge tone={configured?"success":"pending"}>{configured?"Checklist configurado":"Pendente de configuração"}</Badge><Badge>{componentItems.filter(item=>item.active).length} item(ns) ativo(s)</Badge></div><h2 className="break-words text-lg font-semibold">{component.component_name??component.name}</h2><p className="mt-1 break-words text-sm text-slate-500">Modelo padrão: {component.model_name} · previsto: {component.expected_quantity}</p></div>
-    <div className="flex flex-wrap items-center gap-2">{canEdit&&<Link href={`/painel/modelos/componentes/${component.id}/checklist`} className="btn-primary">Editar checklist</Link>}{!canEdit&&<Link href={`/painel/modelos/componentes/${component.id}/checklist`} className="btn-secondary">Ver checklist</Link>}{canEdit&&component.group_id&&<ArchiveComponentControl orderId={component.id} requestKey={randomUUID()}/>}</div>
+    <DropdownMenu label={`Ações de ${component.component_name??component.name}`}>
+     <Link href={`/painel/modelos/componentes/${component.id}/checklist`} className={menuItemClass}>{canEdit?"Editar checklist":"Ver checklist"}</Link>
+     {canEdit&&component.group_id&&<ArchiveComponentControl orderId={component.id} requestKey={randomUUID()}/>}
+    </DropdownMenu>
    </article>;
   })}{!components.some(component=>!component.archived_at)&&<p className="surface p-6 text-sm text-slate-600">Este pedido ainda não tem modelos ativos. Adicione um modelo para começar.</p>}</div>
   {components.some(component=>component.archived_at)&&<section className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-5"><h2 className="font-semibold">Modelos removidos da composição</h2><ul className="mt-3 divide-y">{components.filter(component=>component.archived_at).map(component=><li key={component.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><span>{component.component_name??component.name} · {component.model_name}</span><Badge>Removido em {new Date(component.archived_at!).toLocaleDateString("pt-BR",{timeZone:"America/Sao_Paulo"})}</Badge></li>)}</ul></section>}

@@ -8,7 +8,7 @@ const uuid = n => `aaaaaaaa-aaaa-4aaa-8aaa-${String(n).padStart(12, "0")}`;
 const [company, otherCompany, group, component, sibling, bag, legacy, otherGroup, foreign, archived, kit] =
  Array.from({length: 11}, (_, index) => uuid(index + 1));
 const accounts = {
- manager: {id: uuid(20), role: "gerente_logistico", permissions: ["inicio", "consultas", "pedidos", "motorista", "estoque", "observacoes"]},
+ manager: {id: uuid(20), role: "gerente_logistico", permissions: ["inicio", "consultas", "pedidos", "motorista", "estoque", "observacoes", "expedicao"]},
  reader: {id: uuid(21), role: "gestor", permissions: ["consultas"]},
  observer: {id: uuid(22), role: "gestor", permissions: ["observacoes"]},
  blocked: {id: uuid(23), role: "gestor", permissions: ["inicio"]},
@@ -73,8 +73,18 @@ const fixtures = {
  workshops: allTracking.map(row => ({id: row.workshop_id, company_id: row.company_id, name: row.workshop_name, phone: "555-0100"})),
  bags: [{company_id: company, id: bag, name: "Modelo de teste"}],
  production_orders: components,
- materials: [],
- measurement_units: [],
+ materials: [
+  {id: uuid(50), company_id: company, unit_id: uuid(52), name: "Linha de costura de teste"},
+  {id: uuid(51), company_id: company, unit_id: uuid(52), name: "Zíper"},
+ ],
+ measurement_units: [{id: uuid(52), company_id: company, symbol: "m"}],
+ material_stock_balances: [
+  {company_id: company, material_id: uuid(50), balance: "1200.5"},
+  {company_id: company, material_id: uuid(51), balance: "-15"},
+ ],
+ shipment_kits: [{...driverOpenKit, id: kit, created_at: stamp, historical_distributed_on: null, excluded_at: null}],
+ shipment_kit_status: [{company_id: company, kit_id: kit, status: "incompleto", item_count: "3", pending_items: "1"}],
+ shipment_kit_complements: [],
  inventory_operations: [],
  stock_movements: [],
 };
@@ -308,6 +318,23 @@ try {
   assert.match(readonly, /Histórico do pedido nesta facção/);
   assert.match(readonly, /Bolsas a recolher<\/dt><dd[^>]*>60<\/dd>/);
   assert.doesNotMatch(readonly, /name="kit_id"/);
+ });
+ await scenario("Consultas preservam métricas e concentram ações no menu de cada registro", async () => {
+  const production = await (await request(detail, accounts.reader)).text();
+  assert.match(production, /consultation-table/);
+  assert.match(production, /aria-label="Ações de Facção 01"/);
+  assert.match(production, /consultation-label" aria-hidden="true">Distribuídas<\/span>/);
+  assert.match(production, /consultation-label" aria-hidden="true">A recolher<\/span>/);
+  const stock = await (await request("/painel/estoque/materiais", accounts.manager)).text();
+  assert.match(stock, /aria-label="Ações de Linha de costura de teste"/);
+  assert.match(stock, /1\.200,5/);
+  assert.match(stock, /Saldo negativo|saldo negativo/);
+  assert.match(stock, /Histórico de movimentações/);
+  const expeditions = await (await request("/painel/expedicao", accounts.manager)).text();
+  assert.match(expeditions, /aria-label="Remessas da expedição"/);
+  assert.match(expeditions, /aria-label="Ações da remessa de Modelo de teste · Facção 01"/);
+  assert.match(expeditions, /Preparar complemento/);
+  assert.match(expeditions, /Histórico da remessa/);
  });
  if (process.argv.includes("--serve")) {
   console.log(`Navegador: ${base}${orders}`);
